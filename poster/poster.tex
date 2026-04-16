@@ -1,62 +1,49 @@
-\documentclass[plainsections,30pt]{sciposter}
+\documentclass[landscape,30pt]{sciposter}
 
-\input template
+
+\newif\ifiinst
+\iinsttrue
+
+\input{template}
+
 
 \def\numcols{3}
 
-\newif\ifiinst
-%\iinsttrue
-\iinstfalse
+\author{Author 1 \& Author 2, Department of Mathematics\vspace{0.2cm}}
+
+% \institute{Department of Mathematics, University of Houston, Houston, TX, USA} %(\texttt{email@central.uh.edu})}
+%\institute{Department of Mathematics, University of Houston, Houston, TX, USA (\texttt{email@central.uh.edu})}
+
+\conference{\itshape NAME OF CONFERENCE}
+
+\title{\bf TITLE OF TALK}
 
 
-\author{Andreas Mang \& Andreas Mang}
-\institute{Department of Mathematics}
 
-\conference{\itshape Conference Name and Venue}
-
-\title{My Title}
-
+%\addbibresource{refs.bib}
 
 \begin{document}
+
 \input{title}
 
 \begin{multicols}{\numcols}
 
-\begin{sectionbox}{}
-\textbf{Goal:} This is a template for poster presentations~\cite{Mang:2022a}.
-\end{sectionbox}
-
+\section*{Summary}
+\lipsum[10]
 
 \section*{Introduction}
-
-Let $A \in \mathbb{R}^{n,m}$, $x \in \mathbb{R}^n$, and $y \in \mathbb{R}^m$. Then,
-\[
-A x = y.
-\]
-
-We can find $x$ by solving the following optimization problem:
-\[
-\text{minimize}_{x\in\mathbb{R}^n} \; \|Ax-y\|_2^2.
-\]
-
-\section*{Mathematical Problem Formulation}
-
-
-\section*{Numerics}
-
+\lipsum[10]
 
 \section*{Results}
+\lipsum[10]
 
 
-\section*{Conclusions}
-
-
-\begin{footnotesize}
 \begin{thebibliography}{9}
-\bibitem{Mang:2022a} A. Mang, {\em This is a poster template}. Department of Mathematics, University of Houston, 2022.
+\bibitem{paperid} Authors (Year). Title, Journal X:XXX--XXX.
 \end{thebibliography}
-\end{footnotesize}
 
 \end{multicols}
+
+
 
 \end{document}

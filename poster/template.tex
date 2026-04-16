@@ -10,27 +10,19 @@
 \usepackage{cmbright}
 \usepackage{caption}
 \usepackage{multicol}
-\usepackage{algorithm}
-\usepackage[noend]{algpseudocode}
+% \usepackage{algorithm}
+% \usepackage[noend]{algpseudocode}
 \usepackage{sectionbox}
 \usepackage{tikz}
 \usepackage{multirow}
 \usepackage{makecell}
 \usepackage{siunitx}
-\usepackage[shortlabels]{enumitem}
 \usepackage{booktabs}
+\usepackage[shortlabels]{enumitem}
 \usepackage[]{lipsum}
-\usepackage{paralist}
+% \usepackage{paralist}
 \usepackage{lipsum}
-\usepackage[absolute,overlay]{textpos}
-\sisetup
-{
-round-precision=3,
-round-mode=figures,
-output-exponent-marker = e
-}
-
-\usepackage[fontsize=31]{scrextend}
+\usepackage{siunitx}
 \graphicspath{{figures/}{logos/}}
 
 \captionsetup{font=small,labelfont=bf}
@@ -45,13 +37,6 @@ output-exponent-marker = e
 \definecolor{am@brown}{RGB}{166,86,40}
 \definecolor{am@pink}{RGB}{247,129,191}
 \definecolor{am@gray}{RGB}{153,153,153}
-
-% Color definitions from ICES
-\definecolor{uh@red}{RGB}{200,16,46}
-\definecolor{uh@teal}{RGB}{0,179,136}
-\definecolor{uh@gold}{RGB}{246,190,0}
-\definecolor{uh@gray}{RGB}{136,139,141}
-\definecolor{uh@cream}{RGB}{255,249,217}
 
 % More color definitions
 \definecolor{am@darkred}{RGB}{153,0,0}
@@ -86,9 +71,9 @@ output-exponent-marker = e
 \titleformat{\chapter}[display]
 {\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
 \titleformat{\section}
-{\normalfont\large\bfseries\center\color{sectioncolor}}{\thesection.}{0.5ex}{}
+{\normalfont\Large\bfseries\center\color{sectioncolor}}{\thesection.}{0.5ex}{}
 \titleformat{\subsection}
-{\normalfont\normalsize\bfseries\color{sectioncolor}}{\thesubsection}{1em}{}
+{\normalfont\large\bfseries\color{sectioncolor}}{\thesubsection}{1em}{}
 \titleformat{\subsubsection}
 {\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
 \titleformat{\paragraph}[runin]
@@ -97,14 +82,14 @@ output-exponent-marker = e
 {\normalfont\normalsize\bfseries}{\thesubparagraph}{1em}{}
 
 \titlespacing*{\chapter}{0pt}{50pt}{40pt}
-\titlespacing*{\section}{0pt}{1.5ex plus 1ex minus .5ex}{0.0ex plus .0ex}
+\titlespacing*{\section}{0pt}{1.5ex plus 1ex minus .5ex}{0.2ex plus .2ex}
 \titlespacing*{\subsection}{0pt}{1.0ex plus 1ex minus .2ex}{0.2ex plus .2ex}
 \titlespacing*{\subsubsection}{0pt}{1.0ex plus 1ex minus .2ex}{1.0ex plus .2ex}
 \titlespacing*{\paragraph}{0pt}{1.25ex plus 1ex minus .2ex}{1em}
 \titlespacing*{\subparagraph}{\parindent}{3.25ex plus 1ex minus .2ex}{1em}
 
 % set poster title formats
-\renewcommand{\titlesize}{\VeryHuge}
+\renewcommand{\titlesize}{\Huge}
 %\renewcommand{\authorsize}{\Large}
 %\renewcommand{\instsize}{\Large}
 \renewcommand{\authorsize}{\LARGE}
@@ -112,16 +97,17 @@ output-exponent-marker = e
 
 % set poster title lengths
 % horizontal orientation
-\setlength{\paperwidth}{40in}
+\setlength{\paperwidth}{48in}
 \setlength{\paperheight}{36in}
 
 % portrait orientation
 %\setlength{\paperwidth}{90cm}
 %\setlength{\paperheight}{120cm}
 
+
 % horizontal orientation
 %\setlength{\textwidth}{37.5in}    %% paperwidth - (3in)
-\setlength{\textwidth}{36in}    %% paperwidth - (3in)
+\setlength{\textwidth}{44.5in}    %% paperwidth - (3in)
 \setlength{\textheight}{31.5in}   %% paperheight - (3in)
 
 % portrait orientation
@@ -146,12 +132,14 @@ output-exponent-marker = e
 
 
 % set width of the lines between columns
-\setlength{\columnseprule}{1pt}
+\setlength{\columnseprule}{3pt}
 
 \makeatletter
 \newlength{\bibhang}
 \setlength{\bibhang}{0.1em}
+%\setlength{\bibparskip}{0pt}
 \newlength{\bibsep}
+\setlength{\bibsep}{0pt}
  {\@listi \global\bibsep\itemsep \global\advance\bibsep by\parsep}
 \newlist{bibsection}{itemize}{3}
 \setlist[bibsection]{label=,leftmargin={\bibhang+\widthof{[9]}},%
@@ -168,4 +156,7 @@ output-exponent-marker = e
 \let\oldendbibsection\endbibsection
 \def\endbibsection{\oldendbibsection\vspace{-.6\baselineskip}}
 \makeatother
+
+
+\newcommand{\icap}[2]{{\vspace{-0.9cm}\setstretch{0.5}\small\it\textbf{Figure #1:\,}{#2}}}
 
