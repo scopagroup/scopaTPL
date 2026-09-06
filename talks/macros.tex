@@ -1,0 +1,124 @@
+% =====================================================================
+%  macros.tex  --  shared macros for the SCOPA talk layout
+% =====================================================================
+%  Companion to template.tex.  Pruned against actual usage across a large
+%  archive of decks: everything here is either in active use or completes
+%  a set whose other members are.
+% =====================================================================
+
+
+% ---------------------------------------------------------------------
+%  FIGURES
+% ---------------------------------------------------------------------
+%  \hfig / \wfig honour \showfigsfalse for fast text-only builds;
+%  \ihfig / \iwfig ignore it (use for logos and anything structural).
+\newcommand\ihfig[2]{\includegraphics[totalheight=#1]{#2}}
+\newcommand\iwfig[2]{\includegraphics[width=#1]{#2}}
+\newcommand\hfig[2]{\ifshowfigs\includegraphics[totalheight=#1]{#2}\fi}
+\newcommand\wfig[2]{\ifshowfigs\includegraphics[width=#1]{#2}\fi}
+
+%  animations honour \showanimfalse
+\newcommand\animhfig[3]{\ifshowanim
+  \animategraphics[height=#1,autoplay,loop]{#2}{#3}{2}{2}\fi}
+\newcommand\animwfig[3]{\ifshowanim
+  \animategraphics[width=#1,autoplay,loop]{#2}{#3}{1}{30}\fi}
+
+
+% ---------------------------------------------------------------------
+%  SPACING
+% ---------------------------------------------------------------------
+\def\gap{\hspace*{.5cm}}
+
+
+% ---------------------------------------------------------------------
+%  MATH: SETS AND SPACES
+% ---------------------------------------------------------------------
+%  \fs \dop \fun \F \D are all \mathcal -- kept as separate names because
+%  the decks use them to mean different things (function space, differential
+%  operator, functional, ...), not because they render differently.
+\newcommand{\ns}[1]{\ensuremath{\mathbb{#1}}}    % number set
+\newcommand{\fs}[1]{\ensuremath{\mathcal{#1}}}   % function space
+\newcommand{\dop}[1]{\ensuremath{\mathcal{#1}}}  % differential operator
+\newcommand{\fun}[1]{\ensuremath{\mathcal{#1}}}  % functional
+\newcommand{\F}[1]{\ensuremath{\mathcal{#1}}}
+\newcommand{\D}[1]{\ensuremath{\mathcal{#1}}}
+\newcommand{\bigo}{\mathcal{O}}
+\providecommand{\mli}[1]{\mathit{#1}}
+
+
+% ---------------------------------------------------------------------
+%  MATH: VECTORS, MATRICES, DISCRETE OBJECTS
+% ---------------------------------------------------------------------
+%  \vect and \mat are INTENTIONALLY identity -- this deck series sets
+%  continuous vectors and matrices upright and unbolded.  They exist so
+%  the choice can be reversed in one place.  Do not "fix" them.
+\newcommand{\vect}[1]{#1}                        % continuous vector
+\newcommand{\mat}[1]{#1}                         % continuous matrix
+\newcommand{\gvect}[1]{\ensuremath{\symbf{#1}}}  % bold (Greek) vector
+\newcommand{\di}[1]{\mathbf{#1}}                 % discrete operator
+\newcommand{\dig}[1]{\symbf{#1}}                 % discrete operator, Greek
+
+
+% ---------------------------------------------------------------------
+%  MATH: OPERATORS
+% ---------------------------------------------------------------------
+\newcommand{\idiv}{\ensuremath{\operatorname{div}}}
+\newcommand{\igrad}{\ensuremath{\nabla}}
+\newcommand{\icurl}{\ensuremath{\nabla \times}}
+\newcommand{\ijac}{\ensuremath{\nabla}}                       % Jacobian
+\newcommand{\ilap}{\rotatebox[origin=c]{180}{$\nabla$}}       % Laplacian
+\newcommand{\tr}{\ensuremath{\operatorname{tr}}}
+\newcommand{\real}{\ensuremath{\operatorname{Re}}}
+\newcommand{\imag}{\ensuremath{\operatorname{Im}}}
+\newcommand{\prox}{\operatorname{prox}}
+
+\DeclareMathOperator*{\minopt}{\text{minimize}}
+\DeclareMathOperator*{\maxopt}{\text{maximize}}
+\DeclareMathOperator*{\argmin}{\text{arg\,min}}
+\DeclareMathOperator*{\argmax}{\text{arg\,max}}
+
+%  roman subscripts / inline words used inside formulae
+\newcommand{\st}{\ensuremath{\text{subject to}}}
+\newcommand{\dist}{\ensuremath{\text{dist}}}
+\newcommand{\reg}{\ensuremath{\text{reg}}}
+\newcommand{\kin}{\ensuremath{\text{kin}}}
+\newcommand{\diff}{\ensuremath{\text{diff}}}
+\newcommand{\ad}{\ensuremath{\text{ad}}}
+\newcommand{\id}{\ensuremath{\text{id}}}
+\newcommand{\fapp}{\ensuremath{\!\cdot\!}}
+
+\newcommand{\half}[1]{\frac{#1}{2}}
+\newcommand{\p}{\partial}
+\newcommand{\T}{\ensuremath{\intercal}}
+\newcommand{\defeq}{\ensuremath{\coloneqq}}
+\newcommand{\eqdef}{\ensuremath{\eqqcolon}}
+
+%  NOTE: this clobbers LaTeX's \d (under-dot accent).  It is used ~800
+%  times across the decks, so it stays -- just do not expect \d{x} to
+%  produce an accent.
+\renewcommand{\d}[1]{\,\text{d}#1}
+\newcommand{\dt}{\d{t}}
+\newcommand{\dx}{\d{\vect{x}}}
+\newcommand{\iom}[1]{\int_{\Omega}#1\dx}
+
+
+% ---------------------------------------------------------------------
+%  TABLES
+% ---------------------------------------------------------------------
+\newcolumntype{R}{>{\columncolor{gray!20}}r}
+\newcolumntype{L}{>{\columncolor{gray!20}}l}
+\newcolumntype{C}{>{\columncolor{gray!20}}c}
+\newcommand{\mcol}[2]{\multicolumn{#1}{r}{#2}}
+\def\ccR{\cellcolor{p1color!40}}
+\def\ccG{\cellcolor{p2color!40}}
+
+
+% ---------------------------------------------------------------------
+%  TEXT
+% ---------------------------------------------------------------------
+\newcommand{\ipoint}[1]{\textit{\textbf{#1}}:}
+
+%  These renew LaTeX's math \frown and \smile as verdict icons.
+\renewcommand\frown{{\color{p1color}\faFrown[regular]}}
+\renewcommand\smile{{\color{p1color}\faSmile[regular]}}
+\newcommand\whocares{{\color{p1color}\faMeh[regular]}}

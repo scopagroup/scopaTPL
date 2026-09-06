@@ -1,57 +1,138 @@
-\documentclass[mathserif,20pt,xcolor=table,compress,aspectratio=169]{beamer}
+\documentclass[20pt,xcolor=table,compress,aspectratio=169]{beamer}
 
-\def\titleskip{4.5cm}
-\def\teaserypos{1.85cm}
-
+%  Build with LuaLaTeX + biber -- `make` does both.  See template.tex for
+%  the font requirements; this does not compile with pdflatex.
 \input{template}
+\input{macros}
 
-%\finaltrue
-%\showfigstrue
-%\showanimtrue
-\setbeamerfont{title}{family=\sffamily\bfseries,size=\normalsize}
-\setbeamerfont{author}{family=\sffamily,size=\small}
-\setbeamerfont{institute}{family=\sffamily,size=\scriptsize}
-\setbeamerfont{date}{family=\sffamily,size=\tiny}
+\finaltrue          % \finalfalse stamps DRAFT in the footer
+\showfigstrue       % \showfigsfalse for fast text-only builds
+\showanimtrue       % \showanimfalse to skip \animategraphics
+\appendixtrue       % backup slides do not inflate the frame count
+\progressbartrue    % hairline at the bottom edge; delete to remove
 
+%  The author and affiliation live in template.tex because they are the
+%  same on every SCOPA talk.  A talk normally sets only these three:
 \title[]{Title of Talk}
-\author[]{Authors}
-\institute[]{Department of Mathematics, University of Houston}
-\date[]{}
+\venue{Conference or Seminar, 2027}
+\funding{NSF DMS 0000000}
+
+%  Uncomment to override the defaults for one talk:
+%\author[]{First Author, Second Author, and Third Author}
+%\institute[]{Some Other Department, Some Other University}
+
+%  Images shown on the title page (optional -- delete for a plain title)
+%\renewcommand{\teasercontent}{%
+%  \hfig{2.1cm}{some-figure}\hfig{2.0cm}{another-figure}}
+
 
 \begin{document}
-%/////////////////////////////////////////////////////////////
+
 \begin{frame}[plain,label=mytitlepage]
 \titlepage
 \end{frame}
-%/////////////////////////////////////////////////////////////
 
 
-\addtolength{\headsep}{-0.28cm}
+% =====================================================================
+\section{First Section}
 
-\begin{frame}{Title of Frame}
-\begin{itemize}
-\item Point 1
-\item Point 2
-\item Point 3
-\end{itemize}
+%  [c] centres the divider: the deck is top-aligned, and a \vfill will
+%  not centre it -- it loses to beamer's own bottom fill.
+\begin{frame}[plain,c]
+\sectionpage
 \end{frame}
 
 
-\begin{frame}{Title of Frame}
-\begin{columns}
-\column[c]{0.5\textwidth}
+\begin{frame}{Lists and Takeaways}
+\begin{itemize}
+\item first point, on the body rail
+\item second point
+\item third point
+\end{itemize}
+
+\keypoint{One sentence you want the room to leave with.}
+\fncite{\cite{author2024:example}}
+\end{frame}
+
+
+\begin{frame}{Math and Lists}
 \[
-f(x) = 2x^2
+  \minopt_{\theta\,\in\,\Theta}\;
+  \half{1}\big\|\dop{G}(\theta)-d\big\|_2^2
+  \;+\;\half{\beta}\big\|\theta-\theta_{\mathrm{ref}}\big\|_2^2
 \]
-\column[c]{0.5\textwidth}
 \begin{itemize}
-\item Point 1
-\item Point 2
-\item Point 3
+\item $\dop{G}$ is the parameter-to-observation map
+\item $\beta$ weights the regularizer
 \end{itemize}
-\end{columns}
+\fncite{\cite{writer2022:textbook,speaker2023:proceedings}}
 \end{frame}
 
 
+\begin{frame}{Blocks}
+\begin{block}{A block}
+Tinted rather than a solid slab, and the heading is body size --
+beamer's default makes it larger than the body text.
+\end{block}
+
+\begin{alertblock}{An alert block}
+For something you want to stand out.
+\end{alertblock}
+\end{frame}
+
+
+\begin{frame}{Tables}
+\centering
+\begin{tabular}{lrr}\toprule
+\bf method & \bf runtime & \bf speedup\\\midrule
+baseline  & \fnum{1.078} & ---\\
+this work & \fnum{0.015} & \fnum{71.87}$\times$\\
+\bottomrule
+\end{tabular}
+
+\vskip0.5cm
+{\small Booktabs rules only: no vertical lines.}
+\end{frame}
+
+
+% =====================================================================
+\begin{frame}[c]{Thanks!}
+\hbox to\textwidth{%
+  \begin{minipage}[c]{0.72\textwidth}%
+    \raggedright\small
+    This work was supported by the \textbf{National Science Foundation}
+    (award~\textbf{DMS-0000000}).
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[c]{0.24\textwidth}%
+    \raggedleft\ihfig{2.4cm}{nsf-logo}%
+  \end{minipage}%
+}
+\end{frame}
+
+
+%  Everything past here is backmatter and must not count toward the
+%  progress bar.  Needs two LaTeX runs, like any \label.
+\contentend
+
+
+\section{References}
+
+\begin{frame}[plain,c]
+\sectionpage
+\end{frame}
+
+\begin{frame}[allowframebreaks]{References}
+\showreferences
+\end{frame}
+
+
+% ---------------------------------------------------------------------
+%  Backup slides: numbered separately, excluded from "n" in the footer.
+\ifappendix\appendix\fi
+
+\begin{frame}{Backup Slide}
+Not counted in the main deck.
+\end{frame}
 
 \end{document}

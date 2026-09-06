@@ -1,161 +1,519 @@
-% include some packages
-\usepackage[T1]{fontenc}
-\usepackage[protrusion=true,expansion=true]{microtype}
+% =====================================================================
+%  template.tex  --  SCOPA talk layout
+% =====================================================================
+%  Standalone: this file plus macros.tex, refs.bib and logos/ is the whole
+%  template.  Use it as
+%
+%      \input{template}
+%      \input{macros}
+%
+%  REQUIREMENTS -- this template does NOT build with pdflatex:
+%    * LuaLaTeX (the makefile already calls it)
+%    * biber, for the bibliography
+%    * fonts: Fira Sans, Fira Math, STIX Two Math
+%      Fira Sans/Math ship with TeX Live (fira, firamath); STIX Two Math
+%      ships with TeX Live (stix2-otf).  If a font is missing the build
+%      stops with "cannot find font", not a silent fallback.
+%
+%  DESIGN NOTES worth knowing before editing:
+%    * one left/right rail (\slidemargin): frame titles, body, figures,
+%      citations and the page number all align to it
+%    * frame bodies are TOP-aligned (\beamer@centeredfalse, i.e. the [t]
+%      class option).  Dividers and the closing slide need [c] on the
+%      frame -- a \vfill will not centre them, it loses to beamer's own
+%      bottom fill
+%    * the title page places itself with glue, so there is no \titleskip
+%      or \teaserypos to tune, and a longer title just reflows the rows
+%    * \fncite writes into a buffer the footline renders and clears; see
+%      the footline section for why it cannot be cleared anywhere else
+% =====================================================================
+
+
+% ---------------------------------------------------------------------
+%  1. ENGINE, PACKAGES, FONTS
+% ---------------------------------------------------------------------
 \usepackage{amsmath,mathtools,mathdots}
 \usepackage[absolute,overlay]{textpos}
-\usepackage{pdfsync}
 \usepackage{tikz}
 \usepackage{cancel}
 \usepackage{nicefrac}
 \usepackage{multirow}
 \usepackage{algorithmic}
-%\usepackage[sc]{mathpazo}
-%\usepackage{tgpagella}
-%\usepackage[scaled=0.85]{DejaVuSans}
-\usepackage{cmbright}
-\renewcommand{\arraystretch}{0.9}
-\usepackage{animate}
-\usepackage{calc,amsmath}
+\usepackage{adjustbox}
+\usepackage{tabularx}
 \usepackage{booktabs}
-\usepackage[sort,compress]{cite}
-\usepackage{cleveref}
-\usepackage{siunitx}
+\usepackage{calc}
 \usepackage{setspace}
-\usepackage{fontawesome}
-%\usepackage[maxnames=1]{biblatex}
-%\usepackage[orientation=landscape,size=custom,width=16,height=9,debug]{beamerposter}
+\usepackage{siunitx}
+\usepackage{animate}
+\usepackage{fontawesome5}
+\usepackage{etoolbox}
+\usepackage{appendixnumberbeamer}   % \appendix stops inflating the frame count
+
+\usepackage{fontspec}
+\setsansfont{Fira Sans}
+\setmainfont{Fira Sans}
+\usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
+\unimathsetup{math-style=ISO,bold-style=ISO}
+\setmathfont{Fira Math}
+%  MATH FALLBACKS -- keep these narrow.  Fira Math covers nearly everything;
+%  it is missing only a handful of glyphs.  The old template fell back over
+%  the whole range "2200-"22FF, which handed ~250 codepoints to STIX Two Math
+%  -- including in, sum, int, leq, subset, nabla, otimes, cdot -- so most
+%  operators were set in a Times-like serif inside otherwise-Fira math.
+%  Verified coverage: with the four lines below, the only glyph still missing
+%  across a broad operator/relation/alphabet test is U+2605.
+%  Fira Math has no distinct calligraphic alphabet -- \mathcal{C} renders
+%  the same as upright C -- so the script comes from STIX Two.
+%  StylisticSet=1 is STIX's chancery/swash alternate: the ornate script used
+%  in the AFOSR whitepaper, but with heavier strokes than the Times-family
+%  scripts, which matters at projection distance.  Drop StylisticSet=1 for
+%  the plainer rounded script; swap in TeX Gyre Termes Math to match a
+%  mathptmx document literally (thinner, wider, wraps more).
+\setmathfont[range=\mathcal,StylisticSet=1]{STIX Two Math}
+\setmathfont[range=\mathscr]{STIX Two Math}   % rounder second script alphabet
+\setmathfont[range={"2A00-"2AFF}]{STIX Two Math}        % bigodot, bigotimes, ...
+\setmathfont[range={"22BA,"22C2-"22C3,"22C6}]{STIX Two Math} % intercal, bigcap/cup, star
+\setmathfont[range={"225C,"2605}]{STIX Two Math}        % triangleq, bigstar
+
+\usepackage[natbib=true,style=apa,sorting=nty]{biblatex}
+\addbibresource{refs.bib}
+
+% beamer loads hyperref with implicit=false; silence cleveref's warning about it
+\makeatletter
+\let\cref@original@PackageWarning\PackageWarning
+\long\def\PackageWarning#1#2{%
+  \def\cref@tempa{cleveref}\def\cref@tempb{#1}%
+  \ifx\cref@tempa\cref@tempb\else\cref@original@PackageWarning{#1}{#2}\fi%
+}
+\makeatother
+\usepackage{cleveref}
+\makeatletter
+\let\PackageWarning\cref@original@PackageWarning
+\makeatother
+
 \graphicspath{{figures/}{logos/}}
 
 
-\newif\iffinal
-\newif\ifshowfigs
-\newif\ifshowanim
-\newif\ifappendix
+% ---------------------------------------------------------------------
+%  2. SWITCHES
+% ---------------------------------------------------------------------
+\newif\iffinal        \finaltrue      % \finalfalse stamps a DRAFT flag
+\newif\ifshowfigs     \showfigstrue   % \showfigsfalse for fast text-only builds
+\newif\ifshowanim     \showanimtrue   % \showanimfalse to skip \animategraphics
+\newif\ifappendix     \appendixtrue   % \appendixfalse counts backup slides in N
+\newif\ifsectioncue   \sectioncuefalse% section name in the footline
 
-% allows to use same footnote number twice
-\crefformat{footnote}{#2\footnotemark[#1]#3}
 
-\sisetup{round-precision=2,
-round-mode=figures,
-scientific-notation=true,
-output-exponent-marker = \text{e}}
+% ---------------------------------------------------------------------
+%  3. COLORS  --  Tufts
+% ---------------------------------------------------------------------
+%  Tufts Blue #3E8EDE is the primary colour and drives every heading:
+%  frame titles, the title band, block titles and section pages.  Measured
+%  3.4:1 on white -- above the 3.0:1 WCAG floor for large text, which is all
+%  it is used for.  For anything set small (inline math highlights, fine
+%  print) reach for p1dark instead, which is the same hue at 5.1:1.
+\definecolor{tuftsblue}{HTML}{3E8EDE}      % official Tufts Blue -- THE brand colour
+\colorlet{p1color}{tuftsblue}              % primary: frame titles, headings, fills
+\definecolor{p1dark}{RGB} { 49, 114, 174}  % same hue darkened to 5.1:1 -- use for
+                                           % small text / inline math highlights,
+                                           % where tuftsblue's 3.4:1 is thin
+\definecolor{p2color}{RGB} {  0, 163, 173} % teal
+\definecolor{p3color}{RGB} {255, 199,  44} % yellow
+\definecolor{p4color}{RGB} { 94,  75,  60} % brown
+\definecolor{p5color}{RGB} {218, 232, 245} % light blue tint
+\definecolor{p6color}{RGB} {140,  71, 153} % purple
 
-% neutral COLORS
-%\definecolor{p1color}{RGB} { 51,  63,  72} % black
-%\definecolor{p2color}{RGB} { 51,  63,  72} % black
-%\definecolor{s1color}{RGB} {  0,  95, 134} % dark blue
-%\definecolor{s2color}{RGB} {  0,  95, 134} % dark blue
-%\definecolor{t1color}{RGB} {  0, 169, 183} % bright blue
+\definecolor{s1color}{RGB} {  0,  46, 109} % dark blue
+\definecolor{s2color}{RGB} { 26,  86,  50} % green
+\definecolor{s3color}{RGB} {243, 113,  33} % orange
+\definecolor{s4color}{RGB} {170,   0,  97} % magenta
 
-% define UH COLORS
-\definecolor{p1color}{RGB} {200,  16,  46} % red
-\definecolor{p2color}{RGB} {  0, 179, 136} % teal
-\definecolor{p3color}{RGB} {246, 190,   0} % gold
-\definecolor{p4color}{RGB} {136, 139, 141} % gray
-\definecolor{p5color}{RGB} {255, 249, 217} % cream
-\definecolor{p6color}{RGB} { 51, 102, 155} % ocean
-
-\definecolor{s1color}{RGB} {150,  12,  34} % brick
-\definecolor{s2color}{RGB} {  0, 134, 108} % green
-\definecolor{s3color}{RGB} {216, 155,   0} % mustard
-\definecolor{s4color}{RGB} { 84,  88,  90} % slate
-
-\definecolor{t1color}{RGB} {100,   8,  23} % chocolate
-\definecolor{t2color}{RGB} {  0,  89,  80} % fores
-\definecolor{t3color}{RGB} {185, 120,   0} % ocher
+\definecolor{t1color}{RGB} {  0,  30,  72} % deep blue
+\definecolor{t2color}{RGB} { 15,  50,  28} % deep green
+\definecolor{t3color}{RGB} {170,  70,  15} % deep orange
 \definecolor{t4color}{RGB} {  0,   0,   0} % black
 
-% set up theme and add corresponding colors to it
-\usetheme[slogan=false]{Boadilla}
-\useoutertheme{split}
-% \usefonttheme[onlymath]{serif}
-% \usefonttheme{serif}
+\definecolor{tertiarycolor}{RGB} { 24,  80, 140} % mid blue
+\colorlet{utorange}{s3color}  % legacy alias: macros.tex \crap/\sweet
+
+%  MEASURED CONTRAST ON WHITE (WCAG needs 4.5:1 for body, 3.0:1 for large):
+%    s1 13.0  p4 8.2  s2 8.7  s4 7.3  p6 6.0  p1 5.1 | tuftsblue 3.4  p2 3.1
+%    s3 2.9 (fails)   p3 1.6 (fails badly -- yellow is a FILL, never ink)
+%  Use p3/s3/p2 as fills or on dark ground; use the c*color set below as ink.
+
+% ---- categorical INK colours, for colour-coding symbols on white ------
+%  Six categories cannot be separated by hue alone under red-green colour
+%  vision deficiency (~6%% of men).  This set is the best compromise I could
+%  find -- worst pair sits at deltaE 9.5 simulated deuteranopic, where ~20
+%  is "comfortably distinguishable" -- so it reduces the damage but does not
+%  remove it.  Keep the subscript legible; never let colour alone carry the
+%  distinction.  (The old p2/p3/p4/p6/s2/s4 set scored deltaE 3.8.)
+\definecolor{c1color}{HTML}{0072B2} % blue        5.2:1
+\definecolor{c2color}{HTML}{9A6A00} % dark amber  4.7:1
+\definecolor{c3color}{HTML}{4A3A2F} % dark brown 10.8:1
+\definecolor{c4color}{HTML}{AA4499} % purple      5.3:1
+\definecolor{c5color}{HTML}{117733} % green       5.7:1
+\definecolor{c6color}{HTML}{CC3311} % vermillion  5.2:1
+
+
+% ---------------------------------------------------------------------
+%  4. LAYOUT GRID  --  everything on the page aligns to \slidemargin
+% ---------------------------------------------------------------------
+\providecommand{\slidemarginval}{0.75cm}
+\newlength{\slidemargin}    \setlength{\slidemargin}{\slidemarginval}
+\newlength{\slideblockw}    % \paperwidth - 2\slidemargin
+\newlength{\creditblockw}   % title-page author block: capped so it can
+                            % never run underneath the logo
+\newlength{\logoblockw}
+\setlength{\slideblockw}{\dimexpr\paperwidth-2\slidemargin\relax}
+%  CREDIT ROW WIDTH BUDGET.  The longest string on the title page is the
+%  lab name; at \scriptsize it measures 342pt (12.02cm), and it must not
+%  wrap.  So the logo column is sized to what is left over, not the other
+%  way round: 412.56pt total - 49.8pt logo - 12.8pt gutter = 350pt credit,
+%  which clears the lab name by 8pt.  Widen \logoblockw only if you also
+%  shorten the institute line.
+\setlength{\logoblockw}{1.75cm}
+\setlength{\creditblockw}{\dimexpr\slideblockw-\logoblockw-0.45cm\relax}
+
+%  citation column inside the footer; the page number takes the rest.
+%  \citeheight is FIXED so the footline's height never varies: beamer sizes
+%  the footline once per frame, so a footer that grew with its content
+%  pushed the second line off the bottom of the paper instead of expanding
+%  upward.  Two lines at 11.6pt leading = 23.2pt.
+\newlength{\citewidth} \setlength{\citewidth}{\dimexpr\slideblockw-1.2cm\relax}
+\newlength{\citeheight}\setlength{\citeheight}{0.82cm}
+
+%  footer rule -- the thing that makes the footer read as a region instead
+%  of text stranded near the paper edge.  \colorlet{footrulecolor}{...} to
+%  restyle it, \footrulefalse to remove it.
+\newif\iffootrule \footrulefalse
+%  \progressbartrue draws a hairline along the very bottom edge whose
+%  filled fraction is your position in the deck.  It replaces the "/ N"
+%  total with something you read at a glance instead of doing arithmetic on.
+\newif\ifprogressbar \progressbarfalse
+\newlength{\progressbarheight}\setlength{\progressbarheight}{1.6pt}
+
+%  \contentend marks where the talk proper ends.  Put it after your last
+%  real slide and before references / backup.  It records the frame count
+%  at that point into the .aux, so the progress bar measures against the
+%  content only -- references and appendix neither lengthen the bar nor
+%  draw one.  \inserttotalframenumber cannot do this on its own: it counts
+%  everything up to \appendix, and references normally sit before that.
+%  Needs two runs, like any \label.
+\gdef\pastcontent{0}
+\providecommand{\contentframes}{\inserttotalframenumber}
+\makeatletter
+\newcommand{\contentend}{%
+  \immediate\write\@auxout{%
+    \string\gdef\string\contentframes{\the\numexpr\value{framenumber}\relax}}%
+  \gdef\pastcontent{1}}
+\makeatother
+\colorlet{footrulecolor}{p1dark!22}
+\newlength{\footrulewidth}\setlength{\footrulewidth}{0.4pt}
+
+\setbeamersize{text margin left=\slidemargin,text margin right=\slidemargin}
+\setlength{\leftmargini}{1.1em}   % itemize label hangs into the rail
+\setlength{\itemindent}{0em}
+
+% vertical rhythm
+\newlength{\frametitletop}  \setlength{\frametitletop}{0.06cm}
+\newlength{\frametitlebot}  \setlength{\frametitlebot}{0.02cm}
+\newlength{\aftertitleskip}\setlength{\aftertitleskip}{-0.15cm} % title -> body
+%  \topskip is TeX's "first baseline sits this far below the top of the
+%  box" glue.  At 20pt it donated 0.7cm of dead space to the top of every
+%  frame body.
+\setlength{\topskip}{0pt}
+
+%  Frame bodies are TOP-aligned, not vertically centred.  This is what the
+%  [t] class option does; setting it here means every talk gets it without
+%  having to remember the option.  Centring was the real reason for the
+%  ~1.5cm "gap" under frame titles: content floated to the middle of
+%  whatever space was left, so a half-full slide pushed its first line
+%  down. \beamer@frametopskip then supplies a small fixed gap instead.
+\makeatletter
+\beamer@centeredfalse
+\makeatother
+\newlength{\titletopmargin} \setlength{\titletopmargin}{0.30cm}
+\newlength{\creditbotmargin}\setlength{\creditbotmargin}{0.45cm}
+
+
+% ---------------------------------------------------------------------
+%  5. THEME
+% ---------------------------------------------------------------------
+\useinnertheme[shadow=true]{rounded}   % shadow=false for a flat look
+\useoutertheme{default}
+\usefonttheme{professionalfonts}
 \setbeamercovered{invisible}
-
-
-
-% font size
-%\setbeamerfont{title}{family=\sffamily\bfseries,size=\large}
-\setbeamerfont{title}{family=\sffamily\bfseries,size=\normalsize}
-%\setbeamerfont{title}{family=\sffamily\bfseries,size=\small}
-%\setbeamerfont{subtitle}{family=\sffamily,size=\scriptsize}
-\setbeamerfont{subtitle}{family=\sffamily,size=\small}
-%\setbeamerfont{subtitle}{family=\sffamily,size=\normalsize}
-\setbeamerfont{frametitle}{family=\bfseries\sffamily,size=\large}
-\setbeamerfont{frame subtitle}{size=\large}
-\setbeamerfont{block title}{family=\sffamily}
-\setbeamerfont{section}{family=\bfseries\sffamily,size=\large}
-\setbeamerfont{section title}{family=\bfseries\sffamily,size=\Large}
-\setbeamerfont{subsection}{family=\bfseries\sffamily,size=\large}
-\setbeamerfont{subsection title}{family=\bfseries\sffamily,size=\Large}
-%\setbeamerfont{author}{family=\sffamily,size=\scriptsize}
-\setbeamerfont{author}{family=\sffamily,size=\small}
-\setbeamerfont{date}{family=\sffamily,size=\tiny}
-%\setbeamerfont{institute}{family=\sffamily\itshape,size=\tiny}
-\setbeamerfont{institute}{family=\sffamily\itshape,size=\scriptsize}
-\renewcommand{\footnotesize}{\tiny}
-%\renewcommand{\thefootnote}{\fnsymbol{footnote}}
-
-
-%\setbeamersize{text margin left=8pt,text margin right=8pt}
-
-% remove stuff
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{footline}{\small\hfill\color{gray}\bf\insertframenumber\hspace{-1cm}\vspace{0.2cm}}
-%\setbeamertemplate{footline}{\hfill\tiny\color{gray}\bf\insertframenumber\hspace{-0.5cm}\vspace{-0.2cm}}
-\setbeamertemplate{headline}[default]
-%\renewcommand\footnotemark{}
-\renewcommand\footnoterule{}
+\setbeamertemplate{headline}{}
 
-\defbeamertemplate{section page}{mysec}[1][]{%
-  \begin{centering}
-    {\usebeamerfont{section name}\usebeamercolor[fg]{section name}#1}
-    \vskip1em\par
-    \begin{beamercolorbox}[sep=12pt,center]{part title}
-      \usebeamerfont{section title}\insertsection\par
-    \end{beamercolorbox}
-  \end{centering}
-}
-\setbeamertemplate{section page}[mysec]
+%  Two-tone citations, as the original template had: biblatex-apa makes only
+%  the YEAR a link, so citecolor tints the year while the surrounding author
+%  names take the ambient \fncite colour.  Both sides are Tufts palette and
+%  both clear 5:1 on white -- the old pairing tinted the year p2color at
+%  3.1:1, which made it the least legible part of the line.
+\colorlet{citenamecolor}{s1color}   % deep navy  13.0:1
+\colorlet{citeyearcolor}{p1dark}    % Tufts blue  5.1:1
+\hypersetup{colorlinks,linkcolor=,citecolor=citeyearcolor,urlcolor=p1dark}
 
-
-\defbeamertemplate{subsection page}{mysubsec}[1][]{%
-  \begin{centering}
-    \vskip1em\par
-    {\usebeamerfont{subsection name}\usebeamercolor[fg]{subsection name}#1}
-    \begin{beamercolorbox}[sep=12pt,center]{subsection title}
-      \usebeamerfont{subsection title}\insertsubsection\par
-    \end{beamercolorbox}
-  \end{centering}
-}
-
-\setbeamertemplate{subsection page}[mysubsec]
-%\setbeamertemplate{itemize items}[triangle]
-\setbeamertemplate{itemize items}{\raisebox{0.1ex}{\small$\blacktriangleright$}\hskip0.1em}
- \setlength{\itemindent}{0em}
-
-%\setbeamercolor{normal text}{bg=white,fg=utblack}
 \setbeamercolor{normal text}{bg=white,fg=black}
-%\setbeamercolor{normal text}{bg=white,fg=black!70}
 \setbeamercolor{structure}{fg=p1color}
 \setbeamercolor{alerted text}{fg=p1color}
-\setbeamercolor{item projected}{use=item,fg=black,bg=item.fg!35}
 \setbeamercolor*{palette primary}{use=structure,fg=white,bg=p1color}
-\setbeamercolor*{part title}{use=structure,fg=white,bg=p1color}
 \setbeamercolor*{palette secondary}{use=structure,bg=s1color}
-%\setbeamercolor*{palette secondary}{use=structure,bg=black!80}
-%\setbeamercolor*{palette tertiary}{use=structure,bg=utsecgreen}
 \setbeamercolor*{palette tertiary}{use=structure,bg=tertiarycolor}
-%\setbeamercolor*{palette quaternary}{use=structure,fg=white,bg=utsecblue}
-%\setbeamercolor*{framesubtitle}{fg=utbrown}
-\setbeamercolor*{block title}{parent=structure,fg=white,bg=s1color}
-\setbeamercolor*{block body}{fg=black,bg=p4color!10}
-\setbeamercolor*{block title alerted}{parent=alerted text,bg=black!15}
-\setbeamercolor*{block title example}{parent=example text,bg=black!15}
-\setbeamercolor*{title}{parent=palette primary}
+\setbeamercolor*{part title}{use=structure,fg=white,bg=p1color}
+\setbeamercolor*{title}{use=structure,fg=white,bg=p1color}
+\setbeamercolor*{frametitle}{fg=p1color,bg=}
+%  Blocks were white-on-solid-blue, which is heavier than anything else on
+%  the slide and competes with the frame title.  Tinted body, coloured
+%  title, no slab.
+\setbeamercolor*{block title}{fg=p1dark,bg=p5color}
+\setbeamercolor*{block body}{fg=black,bg=p5color!45}
+\setbeamercolor{keypoint}{fg=black,bg=p5color!60}
+%  alert/example blocks were generic grey; put them on the palette so they
+%  read as the same family as the plain block
+\setbeamercolor*{block title alerted}{fg=s4color,bg=s4color!13}
+\setbeamercolor*{block body alerted}{fg=black,bg=s4color!6}
+\setbeamercolor*{block title example}{fg=s2color,bg=s2color!13}
+\setbeamercolor*{block body example}{fg=black,bg=s2color!6}
+\setbeamercolor{section name}{fg=p1color}
+\setbeamercolor{subsection name}{fg=p1color}
+
+\setbeamerfont{title}{family=\sffamily\bfseries,size=\normalsize}
+\setbeamerfont{subtitle}{family=\sffamily,size=\small}
+\setbeamerfont{author}{family=\sffamily,size=\small}
+\setbeamerfont{institute}{family=\sffamily,size=\scriptsize}
+\setbeamerfont{date}{family=\sffamily,size=\scriptsize}
+\setbeamerfont{funding}{family=\sffamily,size=\scriptsize}
+\setbeamerfont{venue}{family=\sffamily,size=\scriptsize}
+%  27pt is the largest step that keeps frame titles on one line: measured
+%  over the 30 real titles in the WCCM deck, 27pt wraps 1 of them, 28pt
+%  wraps 3 and \Large (29.86pt) wraps 10.  Ratio to body is 1.30x.
+\setbeamerfont{frametitle}{family=\sffamily\bfseries,size*={27}{31}}
+\setbeamerfont{framesubtitle}{family=\sffamily,size=\small}
+%  beamer defaults block titles to \large, i.e. BIGGER than body text --
+%  a block heading outshouting the frame title.  Same size as body, bold.
+\setbeamerfont{block title}{family=\sffamily\bfseries,size=\normalsize}
+\setbeamerfont{section title}{family=\sffamily\bfseries,size*={34}{38}}
+\setbeamerfont{subsection title}{family=\sffamily\bfseries,size*={34}{38}}
+\setbeamerfont{footline}{family=\sffamily,size=\scriptsize}
+%  NOTE: do not \renewcommand\footnotesize -- it is a document-wide size and
+%  clobbering it breaks the ladder (it would land at 10pt, below \scriptsize's
+%  12pt) and silently shrinks the bibliography, the itemize bullet and every
+%  \footnotesize in every talk.  Size the footnote font itself instead.
+\setbeamerfont{footnote}{size=\tiny}
+\setbeamerfont{footnote mark}{size=\tiny}
+
+\setbeamertemplate{itemize items}{\raisebox{0.5ex}{\footnotesize$\blacktriangleright$}\hskip0.1em}
 
 
-% modify layout of footnotes (to make multi line references look nicer)
+% ---------------------------------------------------------------------
+%  6. FRAME TITLE  --  on the rail, with headroom
+% ---------------------------------------------------------------------
+%  beamer's stock template builds a full-\paperwidth box with sep=0.3cm
+%  (so the title ignores the text margin) and wraps the text in \strut,
+%  which is sized to the *body* font -- that is what clipped superscripts
+%  such as "Sampling Error $u_o^{hyp}$" against the top paper edge.
+\makeatletter   % \@empty below needs @ to be a letter
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,sep=0pt]{frametitle}%
+    \vskip\frametitletop%
+    \hbox{\hspace*{\slidemargin}%
+      \begin{minipage}{\slideblockw}%
+        \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}%
+        \raggedright\insertframetitle\par
+        \ifx\insertframesubtitle\@empty\else
+          {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}%
+           \raggedright\insertframesubtitle\par}%
+        \fi
+      \end{minipage}}%
+    \vskip\frametitlebot%
+  \end{beamercolorbox}%
+  \vskip\aftertitleskip%
+}
+\makeatother
+
+
+% ---------------------------------------------------------------------
+%  7. FOOTLINE  --  section cue left, n / N right, both on the rail
+% ---------------------------------------------------------------------
+%  The footer is one hbox: citation on the left, page number on the right,
+%  both bottom-aligned so their last lines share a baseline.  \fncite fills
+%  a buffer that this template consumes and clears, which is why the
+%  citation cannot drift relative to the page number the way a separately
+%  positioned overlay did.
+%
+%  The buffer is cleared HERE, after rendering, and nowhere else.  It cannot
+%  be cleared from the frametitle template: beamer expands that at page
+%  assembly, after the body has run, so a reset there wipes the citation
+%  before the footer ever sees it.  Clearing in the footline is sufficient
+%  because every frame that can display a citation also renders a footline.
+%  The one gap is \fncite on a [plain] frame -- it displays nothing and the
+%  buffer survives to the next frame.  Don't do that.
+\gdef\fncitebuffer{}
+\newcommand\fncite[1]{\gdef\fncitebuffer{#1}}
+
+\setbeamertemplate{footline}{%
+  \ifnum\insertframenumber>1%
+    \iffootrule
+      \hbox to\paperwidth{\hspace*{\slidemargin}%
+        {\color{footrulecolor}\rule{\slideblockw}{\footrulewidth}}%
+        \hspace*{\slidemargin}}%
+      \vskip0.12cm%
+    \fi
+    \hbox to\paperwidth{%
+      \hspace*{\slidemargin}%
+      %  both columns are \vbox to\citeheight with \vfil first, so their
+      %  content sits at the BOTTOM and one- and two-line citations share a
+      %  baseline with the page number.
+      \vbox to\citeheight{\hsize=\citewidth
+        \vfil
+        \raggedright\fontsize{10}{11.6}\selectfont
+        \color{citenamecolor}\fncitebuffer\par}%
+      \hfil
+      \vbox to\citeheight{\hsize=1.0cm
+        \vfil
+        \raggedleft\usebeamerfont{footline}\color{p1dark!75}%
+        \ifsectioncue\insertsectionhead\quad\fi%
+        \bfseries\insertframenumber\par}%
+      \hspace*{\slidemargin}}%
+    \vspace{0.20cm}%
+    \ifprogressbar\ifnum\pastcontent=0
+      \hbox to\paperwidth{%
+        \color{p1color}%
+        \rule{\dimexpr\insertframenumber\dimexpr\paperwidth/\contentframes\relax\relax}%
+             {\progressbarheight}%
+        \color{p1color!15}\leaders\hrule height\progressbarheight\hfil}%
+    \fi\fi
+    \gdef\fncitebuffer{}%
+  \fi
+}
+
+
+% ---------------------------------------------------------------------
+%  8. SECTION / SUBSECTION PAGES
+% ---------------------------------------------------------------------
+%  Dividers sit on the same left rail as every content slide instead of
+%  being a centred filled bar -- the old bar was visually identical to the
+%  title-page band, so a divider and the title slide read the same.
+%  \vfill top and bottom keeps them centred under global [t] alignment.
+\setbeamerfont{section kicker}{family=\sffamily,size=\scriptsize}
+
+\defbeamertemplate{section page}{mysec}[1][]{%
+  \vfill
+  \begin{minipage}{\textwidth}%
+    \raggedright
+    {\usebeamerfont{section kicker}\color{p1dark!65}%
+     Section \insertsectionnumber\par}%
+    \vskip0.18cm
+    {\usebeamerfont{section title}\color{p1color}\insertsection\par}%
+    \vskip0.30cm
+    {\color{p1color}\rule{2.6cm}{2.4pt}}%
+  \end{minipage}%
+  \vfill}
+\setbeamertemplate{section page}[mysec]
+
+\defbeamertemplate{subsection page}{mysubsec}[1][]{%
+  \vfill
+  \begin{minipage}{\textwidth}%
+    \raggedright
+    {\usebeamerfont{section kicker}\color{p1dark!65}\insertsection\par}%
+    \vskip0.18cm
+    {\usebeamerfont{subsection title}\color{p1color}\insertsubsection\par}%
+    \vskip0.30cm
+    {\color{p1color}\rule{2.6cm}{2.4pt}}%
+  \end{minipage}%
+  \vfill}
+\setbeamertemplate{subsection page}[mysubsec]
+
+
+% ---------------------------------------------------------------------
+%  9. TITLE PAGE  --  glue-driven, so nothing needs hand-tuning
+% ---------------------------------------------------------------------
+\newcommand{\teasercontent}{}
+\newcommand{\institutionlogo}{\includegraphics[totalheight=1.9cm]{tufts_jumbo_hres}}
+
+% ---- title-page fields ------------------------------------------------
+%  The author and affiliation are the same on every talk, so the template
+%  carries them; what actually varies is the title, the venue and whether
+%  there is a funding line.  A talk normally sets only:
+%
+%      \title{...}   \venue{SIAM CSE 2027}   \funding{NSF DMS 2145845}
+%
+%  \author, \institute and \date still work and still win if a talk sets
+%  them -- \venue falls back to \insertdate when it is empty, so nothing
+%  that used \date{<conference>} breaks.
+\newcommand{\affiliation}{%
+  Scientific Computing, Optimization, and Parallel Algorithms Lab\\
+  Department of Mathematics, Tufts University}
+\author{Author Name}
+\institute{\affiliation}
+
+\newcommand{\insertvenue}{}
+\newcommand{\venue}[1]{\renewcommand{\insertvenue}{#1}}
+\newcommand{\insertfunding}{}
+\newcommand{\funding}[1]{\renewcommand{\insertfunding}{#1}}
+
+%  Three rows in one full-height \vbox separated by \vfill:
+%     title band  /  teaser strip  /  credit row (author block + logo)
+%  Glue does the vertical placement, so a title of any length reflows the
+%  rows below it instead of colliding with them -- which is why this
+%  template has no \titleskip / \teaserypos to hand-tune per talk.  The
+%  logo is a *column of the credit row*, not an overlay, so the author
+%  and institute lines can never run underneath it.
+%  VERTICAL BUDGET on a 16:9 slide at 20pt: \textheight is 252pt (8.86cm).
+%  Measured row heights for a typical talk are ~80pt (2-line title band),
+%  ~57pt (2.0cm teaser strip) and ~96pt (4-line credit block), leaving
+%  ~19pt of \vfill.  If a title page overfulls, trim in that order:
+%  teaser height first, then \titletopmargin / \creditbotmargin.
+\makeatletter   % \@empty below needs @ to be a letter
+\setbeamertemplate{title page}{%
+  \vbox to\dimexpr\textheight-\creditbotmargin\relax{%
+    \vskip\titletopmargin
+    % --- title band ----------------------------------------------------
+    \begin{beamercolorbox}[wd=\slideblockw,sep=6pt,center,%
+                           rounded=true,shadow=true]{title}%
+      {\usebeamerfont{title}\inserttitle\par}%
+      \ifx\insertsubtitle\@empty\else
+        \vskip0.25em{\usebeamerfont{subtitle}\insertsubtitle\par}%
+      \fi
+    \end{beamercolorbox}%
+    \vfill
+    % --- teaser strip --------------------------------------------------
+    \hbox to\slideblockw{\hfil\teasercontent\hfil}%
+    \vfill
+    % --- credit row: author block | logo -------------------------------
+    \hbox to\slideblockw{%
+      \begin{minipage}[b]{\creditblockw}%
+        \raggedright\hyphenpenalty=10000\exhyphenpenalty=10000%
+        {\usebeamerfont{author}\insertauthor\par}%
+        \vskip0.10cm
+        {\usebeamerfont{institute}\insertinstitute\par}%
+        \ifx\insertfunding\empty\else
+          \vskip0.24cm
+          {\usebeamerfont{funding}\color{p1dark}\insertfunding\par}%
+        \fi
+        \vskip0.24cm
+        {\usebeamerfont{venue}%
+         \ifx\insertvenue\empty\insertdate\else\insertvenue\fi\par}%
+      \end{minipage}%
+      \hfil
+      \begin{minipage}[b]{\logoblockw}%
+        \raggedleft\institutionlogo
+      \end{minipage}%
+    }%
+  }%
+}
+\makeatother
+
+
+% ---------------------------------------------------------------------
+% 10. FOOTNOTES
+% ---------------------------------------------------------------------
+% footnote layout (keeps multi-line references tidy)
 \makeatletter
 \renewcommand<>\beamer@framefootnotetext[1]{
 \global\setbox\beamer@footins
@@ -175,59 +533,92 @@ output-exponent-marker = \text{e}}
 \color@endgroup}}
 \makeatother
 
-\setbeamertemplate{footnote}{
+\setbeamertemplate{footnote}{%
 \parindent0em\noindent
 \raggedright
-\usebeamercolor{footnote}
-\hbox to 0.8em{\hfil\insertfootnotemark}
+\usebeamercolor{footnote}%
+\hbox to 0.8em{\hfil\insertfootnotemark}%
 \insertfootnotetext\par}
+\renewcommand\footnoterule{}
+\crefformat{footnote}{#2\footnotemark[#1]#3}   % same footnote number twice
 
-% logo
-\pgfdeclareimage[height=0.7cm]{uhmathlogo}{logos/nsm-mathematics-secondary}
-
-
-\setbeamertemplate{title page}{
-\begin{textblock*}{\textwidth}(0.6cm,\teaserypos)
-\centering{
-%\ifshowanim
-\begin{flushleft}
-\includegraphics[totalheight=3.5cm]{example-image-golden}
-\end{flushleft}
-%\fi
-}
-\end{textblock*}
-
-\begin{centering}
-\begin{beamercolorbox}[sep=4pt,center,rounded=true,shadow=true]{title}
-{\usebeamerfont{title}\inserttitle\par}
-%\vskip0.3em\par
-{\usebeamerfont{subtitle}\insertsubtitle\par}
-\end{beamercolorbox}
-\end{centering}
-\null\vskip\titleskip\par
-\begin{beamercolorbox}[sep=2pt,left]{institute}
-{\usebeamerfont{author}\insertauthor\par}
-\vskip0.05cm
-{\usebeamerfont{institute}\insertinstitute\par}
-\vskip0.3cm
-{\usebeamerfont{date}\insertdate\par}
-\end{beamercolorbox}
-\begin{textblock*}{\textwidth}(14cm,7cm)
-\includegraphics[totalheight=1.5cm]{university-of-houston}
-\end{textblock*}
-}
+% footnote without a number
+\newcommand\blfootnote[1]{%
+\begingroup
+\renewcommand\thefootnote{}\footnote{#1}%
+\addtocounter{footnote}{-1}%
+\endgroup}
 
 
-%\setbeamertemplate{bibliography item}{\insertbiblabel}
+%  \keypoint{...} -- a quiet tinted callout for the one sentence you want
+%  the room to leave with.  Lighter than a block: no title bar, no rule.
+\newcommand{\keypoint}[1]{%
+  \par\vskip0.25cm%
+  \begin{beamercolorbox}[wd=\textwidth,sep=0.25cm,rounded=true]{keypoint}%
+    #1%
+  \end{beamercolorbox}%
+  \vskip0.15cm}
+
+
+% ---------------------------------------------------------------------
+% 11. BIBLIOGRAPHY, BUTTONS, NUMBERS, TABLES
+% ---------------------------------------------------------------------
 \setbeamertemplate{bibliography item}{}
-\setbeamerfont{bibliography item}{size=\footnotesize}
-\setbeamerfont{bibliography entry author}{size=\footnotesize}
-\setbeamerfont{bibliography entry title}{size=\footnotesize}
-\setbeamerfont{bibliography entry location}{size=\footnotesize}
-\setbeamerfont{bibliography entry note}{size=\footnotesize}
+%  These MUST be set: beamer's bibliography templates issue
+%  \usebeamerfont{bibliography entry ...} around every field, which
+%  overrides any size set outside \printbibliography.
+%  size*={<size>}{<baselineskip>} pins BOTH -- with a bare size= the fields
+%  inherit the body's 25pt baseline and the entries stay double-spaced.
+\setbeamerfont{bibliography item}{size*={12}{14.5}}
+\setbeamerfont{bibliography entry author}{size*={12}{14.5}}
+\setbeamerfont{bibliography entry title}{size*={12}{14.5}}
+\setbeamerfont{bibliography entry location}{size*={12}{14.5}}
+\setbeamerfont{bibliography entry note}{size*={12}{14.5}}
+\setbeamercolor{bibliography entry author}{fg=p1dark}
+\setbeamercolor{bibliography entry title}{fg=black}
+\setbeamercolor{bibliography entry location}{fg=black!65}
+\setbeamercolor{bibliography entry note}{fg=black!65}
+
+%  \showreferences -- put this in a [allowframebreaks] frame instead of a
+%  bare \printbibliography.  At body size biblatex fits ONE reference per
+%  slide; this sizes and tightens it to roughly seven, without each talk
+%  having to wrap the call in \tiny and \setstretch{0.1} by hand.
+%  \bibfont is biblatex's own hook and the only one that reliably reaches
+%  inside the entries -- setting a size around \printbibliography does not,
+%  because the list re-establishes the body's 25pt baseline.
+\renewcommand*{\bibfont}{\fontsize{12}{14.5}\selectfont}
+\setlength{\bibitemsep}{0.55em}
+\setlength{\bibhang}{1.2em}
+\newcommand{\showreferences}{\printbibliography[heading=none]}
 
 \setbeamertemplate{button}{\tikz
-\node[inner xsep=4pt,
-draw=structure!80,
-fill=structure!50,
-rounded corners=4pt]{\insertbuttontext};}
+\node[inner xsep=4pt,draw=structure!80,fill=structure!50,rounded corners=4pt]
+{\insertbuttontext};}
+
+\renewcommand{\arraystretch}{0.9}
+
+\sisetup{
+round-precision=3,
+round-mode=figures,
+reset-text-series=false,
+text-series-to-math=true,
+reset-text-family=false,
+text-family-to-math=true,
+output-exponent-marker = \text{e}}
+
+\newcommand\decc[1]{\num[exponent-mode=scientific,round-precision=2]{#1}}
+\newcommand\inum[1]{\num[exponent-mode=scientific,round-precision=2]{#1}}
+\newcommand\snum[1]{\num[exponent-mode=scientific,round-precision=2]{#1}}
+\newcommand\fnum[1]{\num[exponent-mode=fixed,round-precision=3,round-mode=places,%
+reset-text-series=false,text-series-to-math=true,%
+reset-text-family=false,text-family-to-math=true]{#1}}
+
+\def\rowcolA{\rowcolor{black!40}}
+\def\rowcolB{\rowcolor{black!30}}
+\def\rowcolC{\rowcolor{black!20}}
+\def\rowcolD{\rowcolor{black!10}}
+
+\def\cellcolA{\cellcolor{black!40}}
+\def\cellcolB{\cellcolor{black!30}}
+\def\cellcolC{\cellcolor{black!20}}
+\def\cellcolD{\cellcolor{black!10}}
