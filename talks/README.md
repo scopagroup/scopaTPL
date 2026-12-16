@@ -11,10 +11,9 @@ This template does **not** build with pdflatex.
 |---|---|
 | engine | LuaLaTeX (the makefile calls it) |
 | bibliography | biber |
-| fonts | Fira Sans (headings, title page), TeX Gyre Pagella X (body text), TeX Gyre Pagella Math, STIX Two Math |
+| fonts | Fira Sans (headings, title page), STIX Two Text (body text), STIX Two Math |
 
-All of them ship with TeX Live (`fira`, `newpx`, `tex-gyre-math`,
-`stix2-otf`). A missing font stops the build with "cannot find font" rather
+All of them ship with TeX Live (`fira`, `stix2-otf`). A missing font stops the build with "cannot find font" rather
 than silently substituting.
 
 ## A talk sets four things

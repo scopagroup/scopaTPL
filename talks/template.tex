@@ -10,10 +10,9 @@
 %  REQUIREMENTS -- this template does NOT build with pdflatex:
 %    * LuaLaTeX (the makefile already calls it)
 %    * biber, for the bibliography
-%    * fonts, all in TeX Live: Fira Sans (fira), TeX Gyre Pagella X
-%      (newpx), TeX Gyre Pagella Math (tex-gyre-math), STIX Two Math
-%      (stix2-otf).  A missing font stops the build with "cannot find
-%      font", not a silent fallback.
+%    * fonts, all in TeX Live: Fira Sans (fira), STIX Two Text and
+%      STIX Two Math (stix2-otf).  A missing font stops the build with
+%      "cannot find font", not a silent fallback.
 %
 %  WHAT CHANGED vs the University of Houston layout
 %    * one left/right rail (\slidemargin) for frame titles, body, figures,
@@ -63,6 +62,11 @@
 %      tuftsblue, surname Fira Sans SemiBold in s1color (\presenterfirst /
 %      \presenterlast, colours namefirstcolor / namelastcolor)
 %
+%  2026-12-16
+%    * type: STIX Two Text + STIX Two Math replace Palatino (TeX Gyre
+%      Pagella X + Pagella Math) for body text and math, at natural size
+%      (Palatino was scaled 1.06); the poster template uses the same pair
+%
 %  KNOBS a talk.tex may set BEFORE \input{template}:
 %    \def\slidemarginval{0.75cm}   outer rail everything aligns to
 %  and AFTER it:
@@ -98,40 +102,36 @@
 \usepackage{etoolbox}
 \usepackage{appendixnumberbeamer}   % \appendix stops inflating the frame count
 
-%  TYPE (2026-11-30): Palatino for body text and math, Fira Sans for
-%  everything structural.  Body and math match the NSF proposals (newpxtext
-%  + newpxmath there; TeX Gyre Pagella X + TeX Gyre Pagella Math here, the
-%  OpenType versions of the same design).  Serif math is the point: italic
-%  variables, Greek, operators and calligraphic letters are far more
-%  distinct than in Fira Math.  Fira Sans stays on frame titles, the title
-%  panel, labels, the footer, references and plot labels -- it holds up
-%  better than Palatino at small sizes, and the layout was measured for it
-%  (e.g. ~33 characters per one-line frame title).
-%
-%  SCALE 1.06: Palatino's x-height is 0.449em against Fira's 0.527em, so at
-%  the same point size its lowercase is ~15% smaller.  Matching fully
-%  (1.17) costs too much width; 1.06 recovers part of it.  Math is scaled
-%  the same so inline formulas match the text.
+%  TYPE (2026-12-16): STIX Two for body text and math, Fira Sans for
+%  everything structural.  STIX Two Text + STIX Two Math replace Palatino
+%  (TeX Gyre Pagella X + Pagella Math, 2026-11-30 to 12-15); the poster
+%  template (scopatmpl/poster) uses the same pair.  Serif math is the
+%  point: italic variables, Greek, operators and calligraphic letters are
+%  far more distinct than in Fira Math.  STIX Two over Palatino:
+%    * the most complete OpenType math font -- every alphabet (script,
+%      Fraktur, double-struck, sans, mono) and the full operator, arrow
+%      and symbol blocks -- so no fallback font is needed, and text and
+%      math are one design
+%    * x-height 0.473em, as large as Palatino scaled 1.06, so it is set
+%      at its natural size
+%    * ~10% narrower than Palatino: more words per line
+%  Fira Sans stays on frame titles, the title panel, labels, the footer,
+%  references and plot labels -- it holds up better than a serif at small
+%  sizes, and the layout was measured for it (e.g. ~33 characters per
+%  one-line frame title).
 \usepackage{fontspec}
 \setsansfont{Fira Sans}
-\setmainfont{TeXGyrePagellaX}[Extension=.otf, Scale=1.06,
+\setmainfont{STIXTwoText}[Extension=.otf,
   UprightFont=*-Regular, BoldFont=*-Bold,
   ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
 \usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
 \unimathsetup{math-style=ISO,bold-style=ISO}
-\setmathfont{TeX Gyre Pagella Math}[Scale=1.06]
-%  CALLIGRAPHIC: STIX Two's chancery/swash alternate (StylisticSet=1), the
-%  closest OpenType match to the RSFS script the proposals use; \mathscr is
-%  STIX's plainer rounded script, a second distinguishable alphabet.
-\setmathfont{STIX Two Math}[range=\mathcal, StylisticSet=1, Scale=1.06]
-\setmathfont{STIX Two Math}[range=\mathscr, Scale=1.06]
-%  FALLBACK -- only for glyphs Pagella Math lacks and STIX has: 231
-%  codepoints of the supplemental operators block (U+2A00-2AFF) plus U+2605
-%  bigstar.  Computed from both fonts' cmaps, so Pagella keeps its own
-%  bigodot/bigoplus/bigotimes, leqslant/geqslant, vector cross, etc.
-\setmathfont{STIX Two Math}[Scale=1.06, range={"2A07-"2A08,"2A0A-"2A0B,
-  "2A0D-"2A10,"2A12-"2A2E,"2A30-"2A3E,"2A40-"2A7C,"2A7F-"2A84,"2A8D-"2A94,
-  "2A97-"2AAE,"2AB1-"2AFF,"2605}]
+\setmathfont{STIX Two Math}
+%  CALLIGRAPHIC: \mathcal is STIX Two's chancery/swash alternate
+%  (StylisticSet=1), the closest OpenType match to the RSFS script the
+%  proposals use; \mathscr is STIX's default rounded script, a second
+%  distinguishable alphabet.
+\setmathfont{STIX Two Math}[range=\mathcal, StylisticSet=1]
 
 \usepackage[natbib=true,style=apa,sorting=nty]{biblatex}
 \addbibresource{refs.bib}
@@ -313,7 +313,7 @@
 \setbeamertemplate{block example begin}[default][colsep*=.5ex]
 \useoutertheme{default}
 \usefonttheme{professionalfonts}
-\usefonttheme{serif}   % body text in \rmfamily (Palatino); every structural
+\usefonttheme{serif}   % body text in \rmfamily (STIX Two); every structural
                        % font below names family=\sffamily (Fira Sans)
 \setbeamercovered{invisible}
 \setbeamertemplate{navigation symbols}{}
@@ -846,7 +846,7 @@
 %  size*={<size>}{<baselineskip>} pins BOTH -- with a bare size= the fields
 %  inherit the body's 25pt baseline and the entries stay double-spaced.
 %  family=\sffamily: references stay in Fira Sans -- at 12pt it holds up
-%  better than Palatino on a projector
+%  better than a serif on a projector
 \setbeamerfont{bibliography item}{family=\sffamily,size*={12}{14.5}}
 \setbeamerfont{bibliography entry author}{family=\sffamily,size*={12}{14.5}}
 \setbeamerfont{bibliography entry title}{family=\sffamily,size*={12}{14.5}}

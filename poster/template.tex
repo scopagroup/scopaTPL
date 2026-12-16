@@ -31,17 +31,16 @@
 %  Two setups; poster.tex picks one BEFORE \input{template}:
 %
 %  \allsansfalse (default) -- the talk template's fonts: Fira Sans for the
-%     title band and the headings, Palatino (TeX Gyre Pagella X) for body
-%     text, TeX Gyre Pagella Math for math.  Best for math-heavy posters:
-%     serif math is what readers know, and italic variables stand apart
-%     from upright labels.  Scale 1.06 brings Palatino's small x-height
-%     closer to Fira's, as in the talks.
+%     title band and the headings, STIX Two Text for body text, STIX Two
+%     Math for math.  Best for math-heavy posters: serif math is what
+%     readers know, and italic variables stand apart from upright labels.
+%     STIX Two Math has every alphabet and symbol, so it needs no
+%     fallback; \mathcal is its chancery alternate (StylisticSet=1).
 %  \allsanstrue -- Fira Sans for everything, Fira Math for math.  For
-%     posters with little math.
+%     posters with little math.  Fira Math lacks script, Fraktur and many
+%     symbols; those come from STIX Two Math.
 %
-%  Both take \mathcal / \mathscr and the few operators the math font lacks
-%  from STIX Two Math.  All fonts are in TeX Live (fira, firamath, newpx,
-%  tex-gyre-math, stix2-otf).
+%  All fonts are in TeX Live (fira, firamath, stix2-otf).
 \expandafter\ifx\csname ifallsans\endcsname\relax
   \expandafter\newif\csname ifallsans\endcsname   % older poster.tex: default
 \fi
@@ -52,23 +51,39 @@
 \ifallsans
   \setmainfont{Fira Sans}      % \mathrm, \text{} and body text in Fira too
   \setmathfont{Fira Math}
+  %  Fira Math has no script, Fraktur or sans alphabets and lacks many
+  %  symbols (perp, setminus, vdots, ddots, Re, Im, wp, bigwedge, ...):
+  %  every symbol STIX Two Math has and Fira Math lacks (U+2100-2BFF,
+  %  found with fontTools) comes from STIX Two
+  \setmathfont{STIX Two Math}[range={
+    "2100-"2101,"2103-"2109,"210B-"210C,"2110-"2112,"2114,"2117-"2118,
+    "211B-"211C,"211E-"2121,"2123,"2125,"2128-"2129,"212C-"212D,
+    "212F-"2134,"2139-"213F,"2141-"214F,"2216,"2231-"2233,"223E-"223F,
+    "224D-"224F,"2256-"225F,"226C-"226D,"229A-"22C4,"22C6-"22CC,
+    "22D0-"22D5,"22EA-"22EE,"22F0-"2301,"2303-"2307,"230C-"230F,
+    "2311-"239A,"23AE-"23B3,"23B6-"23DB,"23E0-"23FF,"25A4-"25A9,
+    "25B0-"25B1,"25B3-"25B5,"25B7-"25B9,"25BB,"25BD-"25BF,"25C1-"25C3,
+    "25C5,"25C8,"25CC-"25CD,"25D4,"25D8,"25EC-"25EE,"25F8-"261F,
+    "2621-"2638,"263D-"263F,"2641,"2643-"265F,"2661-"2662,"2664,
+    "2667-"2669,"266C-"26A9,"26AD-"26FF,"27C0-"27C1,"27C3-"27C9,
+    "27CB-"27CD,"27D0-"27E7,"27EC-"27ED,"290C-"2911,"291D-"2949,
+    "2952-"2959,"2962-"296D,"2970-"297F,"2982-"299E,"29A4-"29A5,
+    "29A8-"29AF,"29B1-"2A0B,"2A0D-"2A7C,"2A7F-"2AFF,"2B12-"2B23,
+    "2B25-"2B2F,"2B37-"2B38,"2B3E-"2B44,"2B47-"2B4C,"2B50-"2B54}]
+  \setmathfont[range={frak,bffrak}]{STIX Two Math}
+  \setmathfont[range=bb/{num}]{STIX Two Math}                   % \mathbb digits
+  %  the font is sans already, so \mathsf is its upright/italic alphabet
+  \setmathfont[range={sfup->up,sfit->it,bfsfup->bfup,bfsfit->bfit}]{Fira Math}
   \setmathfont[range=\mathcal,StylisticSet=1]{STIX Two Math}
   \setmathfont[range=\mathscr]{STIX Two Math}
-  \setmathfont[range={"2A00-"2AFF}]{STIX Two Math}               % bigodot, ...
-  \setmathfont[range={"22BA,"22C2-"22C3,"22C6}]{STIX Two Math}   % bigcap/cup, ...
-  \setmathfont[range={"225C,"2605}]{STIX Two Math}               % triangleq, bigstar
 \else
-  %  sciposter makes sans serif the default family; body text is Palatino
+  %  sciposter makes sans serif the default family; body text is STIX Two
   \renewcommand{\familydefault}{\rmdefault}
-  \setmainfont{TeXGyrePagellaX}[Extension=.otf, Scale=1.06,
+  \setmainfont{STIXTwoText}[Extension=.otf,
     UprightFont=*-Regular, BoldFont=*-Bold,
     ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
-  \setmathfont{TeX Gyre Pagella Math}[Scale=1.06]
-  \setmathfont{STIX Two Math}[range=\mathcal, StylisticSet=1, Scale=1.06]
-  \setmathfont{STIX Two Math}[range=\mathscr, Scale=1.06]
-  \setmathfont{STIX Two Math}[Scale=1.06, range={"2A07-"2A08,"2A0A-"2A0B,
-    "2A0D-"2A10,"2A12-"2A2E,"2A30-"2A3E,"2A40-"2A7C,"2A7F-"2A84,"2A8D-"2A94,
-    "2A97-"2AAE,"2AB1-"2AFF,"2605}]
+  \setmathfont{STIX Two Math}
+  \setmathfont{STIX Two Math}[range=\mathcal, StylisticSet=1]
 \fi
 %  bold math: \bm is \symbf (unicode-math), so \bm\theta is bold italic
 %  theta and \bm u bold italic u -- the bm package does not work with
@@ -157,12 +172,15 @@
 %  The title band is set in Fira Sans, the title bold, as on the talk's
 %  title page.  Inside the band the default family is sans, so a \bf or
 %  \normalfont in \title{...} or \author{...} stays in Fira Sans.
+%  The band's sizes are fixed, not tied to the class size option, so the
+%  body text can grow (36pt option) without the band changing: title 74pt,
+%  authors and institutes 52pt.
 \newcommand{\bandfont}{\renewcommand{\familydefault}{\sfdefault}\normalfont}
-\renewcommand{\titlesize}{\bandfont\bfseries\Huge}
+\renewcommand{\titlesize}{\bandfont\bfseries\fontsize{74.3}{93}\selectfont}
 %\renewcommand{\authorsize}{\Large}
 %\renewcommand{\instsize}{\Large}
-\renewcommand{\authorsize}{\bandfont\LARGE}
-\renewcommand{\instsize}{\bandfont\LARGE}
+\renewcommand{\authorsize}{\bandfont\fontsize{51.6}{64}\selectfont}
+\renewcommand{\instsize}{\bandfont\fontsize{51.6}{64}\selectfont}
 
 % set poster title lengths
 % horizontal orientation
