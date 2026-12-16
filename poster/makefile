@@ -1,40 +1,29 @@
-filename=poster
-compile=pdflatex
+#  LuaLaTeX is required: the fonts (Fira Sans, Palatino, Pagella Math) are
+#  loaded with fontspec/unicode-math, as in the talk template.
+compile=latexmk -lualatex
 
-all:
-	${compile} ${filename}
-	-bibtex ${filename}
-	-bibtex ${filename}
-	${compile} ${filename}
-	${compile} ${filename}
-	${compile} ${filename}
-	open -a Skim ${filename}.pdf
+# ---------------------------------------------------------------------------
+#   make          build the poster and open it   [default]
+#   make poster   build the poster, no viewer
+#   make view     open the poster
+#   make clean    remove auxiliary files and the PDF
+# ---------------------------------------------------------------------------
+
+.PHONY: all poster view clean
+
+all: poster view
 	@echo Done ....!
 
+poster:
+	${compile} -halt-on-error poster.tex
 
-quick:
-	${compile}  ${filename}
-	open ${filename}.pdf
-	@echo Done ....!
-
-pdf:
-	${compPdftex} ${filename}
-
-abstract:
-	${compPdftex} ${abstract}
-
-bib:
-	${compile} ${filename}
-	bibtex ${filename}
-
-log:
-	emacs -nw ${filename}.log
+view:
+	open -a Skim poster.pdf
 
 clean:
-	rm *.aux *.log *.dvi *.blg *.bbl *.out
-	@echo Cleaned ....! 
-
-%.pdf: %.tex
-	${compile} $*
-	${compile} $* 
-
+	rm -f *.aux *.log *.dvi *.blg *.bbl \
+	      *.fls *.fdb_latexmk *.out     \
+	      *.brf *.snm *.toc *.nav       \
+	      *.pdfsync *.synctex.gz *.spl *.pdf \
+	      logos/*-eps-converted-to.pdf
+	@echo Cleaned ....!

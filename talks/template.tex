@@ -1,5 +1,5 @@
 % =====================================================================
-%  template.tex  --  SCOPA talk layout
+%  template.tex  --  SCOPA talk layout (Tufts)
 % =====================================================================
 %  Standalone: this file plus macros.tex, refs.bib and logos/ is the whole
 %  template.  Use it as
@@ -10,22 +10,70 @@
 %  REQUIREMENTS -- this template does NOT build with pdflatex:
 %    * LuaLaTeX (the makefile already calls it)
 %    * biber, for the bibliography
-%    * fonts: Fira Sans, Fira Math, STIX Two Math
-%      Fira Sans/Math ship with TeX Live (fira, firamath); STIX Two Math
-%      ships with TeX Live (stix2-otf).  If a font is missing the build
-%      stops with "cannot find font", not a silent fallback.
+%    * fonts, all in TeX Live: Fira Sans (fira), TeX Gyre Pagella X
+%      (newpx), TeX Gyre Pagella Math (tex-gyre-math), STIX Two Math
+%      (stix2-otf).  A missing font stops the build with "cannot find
+%      font", not a silent fallback.
 %
-%  DESIGN NOTES worth knowing before editing:
-%    * one left/right rail (\slidemargin): frame titles, body, figures,
-%      citations and the page number all align to it
-%    * frame bodies are TOP-aligned (\beamer@centeredfalse, i.e. the [t]
-%      class option).  Dividers and the closing slide need [c] on the
-%      frame -- a \vfill will not centre them, it loses to beamer's own
-%      bottom fill
-%    * the title page places itself with glue, so there is no \titleskip
-%      or \teaserypos to tune, and a longer title just reflows the rows
-%    * \fncite writes into a buffer the footline renders and clears; see
-%      the footline section for why it cannot be cleared anywhere else
+%  WHAT CHANGED vs the University of Houston layout
+%    * one left/right rail (\slidemargin) for frame titles, body, figures,
+%      citations and the page number -- they used to sit on four rails
+%      (0.30 / 0.30 / 0.73 / 1.04 cm)
+%    * frame titles have real headroom, so superscripts no longer clip the
+%      top paper edge; \addtolength{\headsep}{-0.28cm} is no longer needed
+%    * the title page measures its own blocks, so \titleskip / \teaserypos
+%      no longer have to be hand-tuned per talk and long titles reflow
+%    * page numbers show n / N, and \appendix stops inflating N
+%    * a quiet section cue in the footline
+%    * dead config removed (mathserif, slogan=false, split outer theme,
+%      the broken uhmathlogo \pgfdeclareimage, unused \ifoot)
+%
+%  2026-11-30
+%    * \topic{...}: sticky label above frame titles, so titles can state
+%      the slide's point instead of repeating the topic
+%    * allowframebreaks frames repeat their title without I, II, III
+%    * section dividers lose the rule under the name
+%    * empty-field tests use \ifdefempty (the \ifx\foo\empty tests never
+%      fired, because \newcommand macros are \long)
+%    * title page: flat tinted title panel (no rounded/shadowed box);
+%      title, teaser and name on one left edge; title 24pt when it fits two
+%      lines; panel centred when there is no teaser; teaser auto-fitted
+%      with equal 0.3cm gaps; optional \date after the venue; funding black
+%    * flat, square elements: default inner theme (no rounded/shadowed
+%      blocks, no shaded 3D enumerate balls); square bullets, dash
+%      sub-bullets, plain "1." numbers, all in p1dark; flat \keypoint
+%    * type: Palatino body text and math (as in the NSF proposals), Fira
+%      Sans for every structural element (section 1)
+%    * slidetable / slidealgorithm environments, \people photo rows,
+%      \todo markers; plot style in slides.mplstyle + slideplots.py
+%      (in this folder)
+%
+%  2026-12-15
+%    * SCOPA branding: the SC(seeds)PA wordmark (logos/scopa-wordmark.pdf)
+%      replaces the spelled-out lab name under the author; \affiliation is
+%      now just the department.  An optional \grouplogo (off by default)
+%      puts a logo left of the Tufts logo with a hairline between them.
+%    * the logo column is measured, so the author block gets the rest
+%    * wordmark redrawn: Inter's own spacing, seed O 1.33x the cap
+%      height; \groupwordmark is now 0.80cm tall (capitals ~0.60cm)
+%    * title page: the teaser strip is retired.  The title panel is always
+%      centred above the credit row; \teasercontent is still defined, so
+%      old talk files compile, but it is ignored
+%    * the name leads the credit block: 20pt (was \small), first name
+%      tuftsblue, surname Fira Sans SemiBold in s1color (\presenterfirst /
+%      \presenterlast, colours namefirstcolor / namelastcolor)
+%
+%  KNOBS a talk.tex may set BEFORE \input{template}:
+%    \def\slidemarginval{0.75cm}   outer rail everything aligns to
+%  and AFTER it:
+%    \presenter{First}{Last}               the speaker (two-colour name)
+%    \renewcommand{\institutionlogo}{...} title-page logo column
+%    \renewcommand{\groupwordmark}{}      drop the SCOPA wordmark line
+%    \renewcommand{\grouplogo}{...}       add a logo beside Tufts (off)
+%    \colorlet{namefirstcolor}{...}  /  namelastcolor   colours of the name
+%    \topic{...}  /  \topic{}             label above frame titles
+%    \finaltrue|\finalfalse    \showfigstrue|false    \showanimtrue|false
+%    \appendixtrue|\appendixfalse   \sectioncuetrue|\sectioncuefalse
 % =====================================================================
 
 
@@ -50,31 +98,40 @@
 \usepackage{etoolbox}
 \usepackage{appendixnumberbeamer}   % \appendix stops inflating the frame count
 
+%  TYPE (2026-11-30): Palatino for body text and math, Fira Sans for
+%  everything structural.  Body and math match the NSF proposals (newpxtext
+%  + newpxmath there; TeX Gyre Pagella X + TeX Gyre Pagella Math here, the
+%  OpenType versions of the same design).  Serif math is the point: italic
+%  variables, Greek, operators and calligraphic letters are far more
+%  distinct than in Fira Math.  Fira Sans stays on frame titles, the title
+%  panel, labels, the footer, references and plot labels -- it holds up
+%  better than Palatino at small sizes, and the layout was measured for it
+%  (e.g. ~33 characters per one-line frame title).
+%
+%  SCALE 1.06: Palatino's x-height is 0.449em against Fira's 0.527em, so at
+%  the same point size its lowercase is ~15% smaller.  Matching fully
+%  (1.17) costs too much width; 1.06 recovers part of it.  Math is scaled
+%  the same so inline formulas match the text.
 \usepackage{fontspec}
 \setsansfont{Fira Sans}
-\setmainfont{Fira Sans}
+\setmainfont{TeXGyrePagellaX}[Extension=.otf, Scale=1.06,
+  UprightFont=*-Regular, BoldFont=*-Bold,
+  ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
 \usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
 \unimathsetup{math-style=ISO,bold-style=ISO}
-\setmathfont{Fira Math}
-%  MATH FALLBACKS -- keep these narrow.  Fira Math covers nearly everything;
-%  it is missing only a handful of glyphs.  The old template fell back over
-%  the whole range "2200-"22FF, which handed ~250 codepoints to STIX Two Math
-%  -- including in, sum, int, leq, subset, nabla, otimes, cdot -- so most
-%  operators were set in a Times-like serif inside otherwise-Fira math.
-%  Verified coverage: with the four lines below, the only glyph still missing
-%  across a broad operator/relation/alphabet test is U+2605.
-%  Fira Math has no distinct calligraphic alphabet -- \mathcal{C} renders
-%  the same as upright C -- so the script comes from STIX Two.
-%  StylisticSet=1 is STIX's chancery/swash alternate: the ornate script used
-%  in the AFOSR whitepaper, but with heavier strokes than the Times-family
-%  scripts, which matters at projection distance.  Drop StylisticSet=1 for
-%  the plainer rounded script; swap in TeX Gyre Termes Math to match a
-%  mathptmx document literally (thinner, wider, wraps more).
-\setmathfont[range=\mathcal,StylisticSet=1]{STIX Two Math}
-\setmathfont[range=\mathscr]{STIX Two Math}   % rounder second script alphabet
-\setmathfont[range={"2A00-"2AFF}]{STIX Two Math}        % bigodot, bigotimes, ...
-\setmathfont[range={"22BA,"22C2-"22C3,"22C6}]{STIX Two Math} % intercal, bigcap/cup, star
-\setmathfont[range={"225C,"2605}]{STIX Two Math}        % triangleq, bigstar
+\setmathfont{TeX Gyre Pagella Math}[Scale=1.06]
+%  CALLIGRAPHIC: STIX Two's chancery/swash alternate (StylisticSet=1), the
+%  closest OpenType match to the RSFS script the proposals use; \mathscr is
+%  STIX's plainer rounded script, a second distinguishable alphabet.
+\setmathfont{STIX Two Math}[range=\mathcal, StylisticSet=1, Scale=1.06]
+\setmathfont{STIX Two Math}[range=\mathscr, Scale=1.06]
+%  FALLBACK -- only for glyphs Pagella Math lacks and STIX has: 231
+%  codepoints of the supplemental operators block (U+2A00-2AFF) plus U+2605
+%  bigstar.  Computed from both fonts' cmaps, so Pagella keeps its own
+%  bigodot/bigoplus/bigotimes, leqslant/geqslant, vector cross, etc.
+\setmathfont{STIX Two Math}[Scale=1.06, range={"2A07-"2A08,"2A0A-"2A0B,
+  "2A0D-"2A10,"2A12-"2A2E,"2A30-"2A3E,"2A40-"2A7C,"2A7F-"2A84,"2A8D-"2A94,
+  "2A97-"2AAE,"2AB1-"2AFF,"2605}]
 
 \usepackage[natbib=true,style=apa,sorting=nty]{biblatex}
 \addbibresource{refs.bib}
@@ -167,12 +224,12 @@
                             % never run underneath the logo
 \newlength{\logoblockw}
 \setlength{\slideblockw}{\dimexpr\paperwidth-2\slidemargin\relax}
-%  CREDIT ROW WIDTH BUDGET.  The longest string on the title page is the
-%  lab name; at \scriptsize it measures 342pt (12.02cm), and it must not
-%  wrap.  So the logo column is sized to what is left over, not the other
-%  way round: 412.56pt total - 49.8pt logo - 12.8pt gutter = 350pt credit,
-%  which clears the lab name by 8pt.  Widen \logoblockw only if you also
-%  shorten the institute line.
+%  CREDIT ROW WIDTH.  The title page measures the logo column (the Tufts
+%  logo, 1.75cm; about 3.9cm with a \grouplogo beside it) and gives the
+%  author block the rest of the rail less a 0.45cm gutter, about 12.3cm.
+%  The longest default line there, "Department of Mathematics, Tufts
+%  University", is about 240pt at \scriptsize, well inside it.  The value
+%  below only applies until the title page sets both lengths (section 9).
 \setlength{\logoblockw}{1.75cm}
 \setlength{\creditblockw}{\dimexpr\slideblockw-\logoblockw-0.45cm\relax}
 
@@ -193,6 +250,7 @@
 %  total with something you read at a glance instead of doing arithmetic on.
 \newif\ifprogressbar \progressbarfalse
 \newlength{\progressbarheight}\setlength{\progressbarheight}{1.6pt}
+\newlength{\progressbarfill}
 
 %  \contentend marks where the talk proper ends.  Put it after your last
 %  real slide and before references / backup.  It records the frame count
@@ -241,9 +299,22 @@
 % ---------------------------------------------------------------------
 %  5. THEME
 % ---------------------------------------------------------------------
-\useinnertheme[shadow=true]{rounded}   % shadow=false for a flat look
+%  Flat, square elements throughout -- the same language as the title
+%  panel.  The old \useinnertheme[shadow=true]{rounded} gave blocks rounded
+%  corners and drop shadows and drew \enumerate numbers as shaded 3D balls,
+%  the most recognisably "default beamer" things left on a slide.  The
+%  default inner theme plus explicit items (section 5b) replaces it.
+\useinnertheme{default}
+\setbeamertemplate{blocks}[default]
+%  beamer pads square blocks by .75ex (~10pt at 20pt) on every side, ~13pt
+%  taller per block than the old rounded ones; .5ex keeps them compact
+\setbeamertemplate{block begin}[default][colsep*=.5ex]
+\setbeamertemplate{block alerted begin}[default][colsep*=.5ex]
+\setbeamertemplate{block example begin}[default][colsep*=.5ex]
 \useoutertheme{default}
 \usefonttheme{professionalfonts}
+\usefonttheme{serif}   % body text in \rmfamily (Palatino); every structural
+                       % font below names family=\sffamily (Fira Sans)
 \setbeamercovered{invisible}
 \setbeamertemplate{navigation symbols}{}
 \setbeamertemplate{headline}{}
@@ -264,7 +335,9 @@
 \setbeamercolor*{palette secondary}{use=structure,bg=s1color}
 \setbeamercolor*{palette tertiary}{use=structure,bg=tertiarycolor}
 \setbeamercolor*{part title}{use=structure,fg=white,bg=p1color}
-\setbeamercolor*{title}{use=structure,fg=white,bg=p1color}
+%  title page panel: dark Tufts blue on a pale Tufts tint -- the same pair
+%  as block titles, so the title page and the deck's blocks are one family
+\setbeamercolor*{title}{fg=p1dark,bg=p5color}
 \setbeamercolor*{frametitle}{fg=p1color,bg=}
 %  Blocks were white-on-solid-blue, which is heavier than anything else on
 %  the slide and competes with the frame title.  Tinted body, coloured
@@ -281,9 +354,20 @@
 \setbeamercolor{section name}{fg=p1color}
 \setbeamercolor{subsection name}{fg=p1color}
 
+%  The title band picks its size per talk: "title large" (24pt) when the
+%  title fits the band in two lines at that size, else "title" (body size).
+%  At body size the title was the smallest heading in the deck -- frame
+%  titles are 27pt.  Long titles (SIAM CSE 2027: 82 characters) need three
+%  lines at 24pt, which the vertical budget cannot afford, so they keep the
+%  body size.
 \setbeamerfont{title}{family=\sffamily\bfseries,size=\normalsize}
+\setbeamerfont{title large}{family=\sffamily\bfseries,size*={24}{28}}
 \setbeamerfont{subtitle}{family=\sffamily,size=\small}
-\setbeamerfont{author}{family=\sffamily,size=\small}
+%  One small label style for what sits ABOVE a heading: "Section N" over a
+%  divider and \topic over a frame title.
+\colorlet{kickercolor}{p1dark!65}
+\setbeamerfont{kicker}{family=\sffamily,size=\scriptsize}
+\setbeamerfont{author}{family=\sffamily,size=\normalsize} % 20pt: the name leads the credit block
 \setbeamerfont{institute}{family=\sffamily,size=\scriptsize}
 \setbeamerfont{date}{family=\sffamily,size=\scriptsize}
 \setbeamerfont{funding}{family=\sffamily,size=\scriptsize}
@@ -306,7 +390,22 @@
 \setbeamerfont{footnote}{size=\tiny}
 \setbeamerfont{footnote mark}{size=\tiny}
 
-\setbeamertemplate{itemize items}{\raisebox{0.5ex}{\footnotesize$\blacktriangleright$}\hskip0.1em}
+% ---------------------------------------------------------------------
+%  5b. LIST ITEMS  --  quiet, typographic
+% ---------------------------------------------------------------------
+%  The blue triangle was beamer's signature mark.  Level 1 is a small
+%  square in p1dark, centred on the x-height; level 2 a short dash; level 3
+%  a centred dot.  Numbers are plain "1." in p1dark (not shaded balls).
+\setbeamertemplate{itemize item}{%
+  \raisebox{0.13em}{\color{p1dark}\rule{0.30em}{0.30em}}}
+\setbeamertemplate{itemize subitem}{%
+  \raisebox{0.24em}{\color{p1dark}\rule{0.45em}{0.08em}}}
+\setbeamertemplate{itemize subsubitem}{{\color{p1dark}\textperiodcentered}}
+\setbeamertemplate{enumerate item}{{\color{p1dark}\insertenumlabel.}}
+\setbeamertemplate{enumerate subitem}{%
+  {\color{p1dark}\insertenumlabel.\insertsubenumlabel}}
+\setbeamertemplate{enumerate subsubitem}{%
+  {\color{p1dark}\insertenumlabel.\insertsubenumlabel.\insertsubsubenumlabel}}
 
 
 % ---------------------------------------------------------------------
@@ -316,6 +415,26 @@
 %  (so the title ignores the text margin) and wraps the text in \strut,
 %  which is sized to the *body* font -- that is what clipped superscripts
 %  such as "Sampling Error $u_o^{hyp}$" against the top paper edge.
+%
+%  \topic{...} -- a small label above the frame title, so the title itself
+%  can carry the slide's point instead of repeating the topic:
+%
+%      \topic{Interpolatory TROMs}
+%      \begin{frame}{Unfold the tensor so each mode becomes a matrix} ...
+%      \begin{frame}{Truncated SVDs give the factors and the core} ...
+%      \topic{}                       % clear it
+%
+%  It is STICKY: set it between frames and it stays until changed, cleared,
+%  or the next \section (which clears it).  It is global (\gdef) because
+%  beamer typesets the frame title at page assembly, after the body has run
+%  inside its own group, so a local definition would never reach it.
+%  Slides with a topic sit ~0.4cm lower than slides without one; that jump
+%  only happens at topic boundaries, which is where you want a visual cue.
+\gdef\inserttopic{}
+\newcommand{\topic}[1]{\gdef\inserttopic{#1}}
+\AtBeginSection{\topic{}}
+\newlength{\topicskip}\setlength{\topicskip}{-0.12cm}
+
 \makeatletter   % \@empty below needs @ to be a letter
 \setbeamertemplate{frametitle}{%
   \nointerlineskip%
@@ -323,6 +442,10 @@
     \vskip\frametitletop%
     \hbox{\hspace*{\slidemargin}%
       \begin{minipage}{\slideblockw}%
+        \ifdefempty{\inserttopic}{}{%
+          {\usebeamerfont{kicker}\color{kickercolor}\raggedright
+           \inserttopic\par}%
+          \vskip\topicskip}%
         \usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}%
         \raggedright\insertframetitle\par
         \ifx\insertframesubtitle\@empty\else
@@ -371,7 +494,7 @@
       %  baseline with the page number.
       \vbox to\citeheight{\hsize=\citewidth
         \vfil
-        \raggedright\fontsize{10}{11.6}\selectfont
+        \raggedright\sffamily\fontsize{10}{11.6}\selectfont
         \color{citenamecolor}\fncitebuffer\par}%
       \hfil
       \vbox to\citeheight{\hsize=1.0cm
@@ -382,10 +505,18 @@
       \hspace*{\slidemargin}}%
     \vspace{0.20cm}%
     \ifprogressbar\ifnum\pastcontent=0
+      %  first run (no .aux yet): the total is unknown (beamer reports 1),
+      %  and frame k would get k paper widths -- past ~36 frames that is
+      %  "Dimension too large", which -halt-on-error turns fatal, so the
+      %  second run that fixes the total never happens.  Clamp to full width.
+      \ifnum\insertframenumber>\contentframes\relax
+        \setlength{\progressbarfill}{\paperwidth}%
+      \else
+        \setlength{\progressbarfill}{\dimexpr\insertframenumber\dimexpr\paperwidth/\contentframes\relax\relax}%
+      \fi
       \hbox to\paperwidth{%
         \color{p1color}%
-        \rule{\dimexpr\insertframenumber\dimexpr\paperwidth/\contentframes\relax\relax}%
-             {\progressbarheight}%
+        \rule{\progressbarfill}{\progressbarheight}%
         \color{p1color!15}\leaders\hrule height\progressbarheight\hfil}%
     \fi\fi
     \gdef\fncitebuffer{}%
@@ -399,19 +530,19 @@
 %  Dividers sit on the same left rail as every content slide instead of
 %  being a centred filled bar -- the old bar was visually identical to the
 %  title-page band, so a divider and the title slide read the same.
-%  \vfill top and bottom keeps them centred under global [t] alignment.
+%  Use them as  \begin{frame}[plain,c]\sectionpage\end{frame}  -- the [c]
+%  is what centres them under the deck's global [t] alignment.
+%  No rule under the name and no roadmap (both tried 2026-11-30, rejected).
 \setbeamerfont{section kicker}{family=\sffamily,size=\scriptsize}
 
 \defbeamertemplate{section page}{mysec}[1][]{%
   \vfill
   \begin{minipage}{\textwidth}%
     \raggedright
-    {\usebeamerfont{section kicker}\color{p1dark!65}%
+    {\usebeamerfont{section kicker}\color{kickercolor}%
      Section \insertsectionnumber\par}%
     \vskip0.18cm
     {\usebeamerfont{section title}\color{p1color}\insertsection\par}%
-    \vskip0.30cm
-    {\color{p1color}\rule{2.6cm}{2.4pt}}%
   \end{minipage}%
   \vfill}
 \setbeamertemplate{section page}[mysec]
@@ -420,11 +551,9 @@
   \vfill
   \begin{minipage}{\textwidth}%
     \raggedright
-    {\usebeamerfont{section kicker}\color{p1dark!65}\insertsection\par}%
+    {\usebeamerfont{section kicker}\color{kickercolor}\insertsection\par}%
     \vskip0.18cm
     {\usebeamerfont{subsection title}\color{p1color}\insertsubsection\par}%
-    \vskip0.30cm
-    {\color{p1color}\rule{2.6cm}{2.4pt}}%
   \end{minipage}%
   \vfill}
 \setbeamertemplate{subsection page}[mysubsec]
@@ -433,8 +562,36 @@
 % ---------------------------------------------------------------------
 %  9. TITLE PAGE  --  glue-driven, so nothing needs hand-tuning
 % ---------------------------------------------------------------------
+%  \teasercontent: the title-page image strip, retired 2026-12-15.  Still
+%  defined so talk files that \renewcommand it compile; never typeset.
 \newcommand{\teasercontent}{}
-\newcommand{\institutionlogo}{\includegraphics[totalheight=1.9cm]{tufts_jumbo_hres}}
+%  SCOPA branding on the title page (2026-12-15):
+%    \groupwordmark  the SC(seeds)PA wordmark, on its own line under the
+%                    author, in place of the spelled-out group name;
+%                    \renewcommand{\groupwordmark}{} drops it.  The seed O
+%                    is 1.33x the cap height and overshoots the capitals
+%                    equally above and below, so the artwork is taller than
+%                    its letters: 0.80cm gives capitals of about 0.60cm.
+%    \grouplogo      EMPTY by default.  Set it to put a logo left of the
+%                    university logo, with a hairline between them,
+%                    centred on its height -- e.g. the seed mark:
+%      \renewcommand{\grouplogo}{\includegraphics[height=1.5cm]{scopa-mark}}
+%  \renewcommand{\institutionlogo}{...} replaces the whole logo column.
+%  The column is measured on the title page, so the author block always
+%  gets the rest of the rail.
+\newlength{\logoheight}      \setlength{\logoheight}{1.9cm}
+\newlength{\groupwordmarkheight}\setlength{\groupwordmarkheight}{0.80cm}
+\newsavebox{\tpgrouplogobox}
+\newsavebox{\tplogobox}
+\newcommand{\universitylogo}{\includegraphics[totalheight=\logoheight]{tufts_jumbo_hres}}
+\newcommand{\grouplogo}{}
+\newcommand{\groupwordmark}{\includegraphics[height=\groupwordmarkheight]{scopa-wordmark}}
+\newcommand{\institutionlogo}{%
+  \ifdefempty{\grouplogo}{}{%
+    \sbox{\tpgrouplogobox}{\grouplogo}%
+    \raisebox{\dimexpr(\logoheight-\ht\tpgrouplogobox)/2\relax}{\usebox{\tpgrouplogobox}}%
+    \hspace{0.3cm}{\color{black!25}\vrule width 0.6pt height \logoheight}\hspace{0.3cm}}%
+  \universitylogo}
 
 % ---- title-page fields ------------------------------------------------
 %  The author and affiliation are the same on every talk, so the template
@@ -443,71 +600,141 @@
 %
 %      \title{...}   \venue{SIAM CSE 2027}   \funding{NSF DMS 2145845}
 %
-%  \author, \institute and \date still work and still win if a talk sets
-%  them -- \venue falls back to \insertdate when it is empty, so nothing
-%  that used \date{<conference>} breaks.
-\newcommand{\affiliation}{%
-  Scientific Computing, Optimization, and Parallel Algorithms Lab\\
-  Department of Mathematics, Tufts University}
-\author{Author Name}
+%  \author and \institute still work and still win if a talk sets them.
+%  \date is optional and shares the last line with the venue
+%  ("SIAM CSE 2027 · March 2027"), so a talk that used \date{<conference>}
+%  instead of \venue still shows it.
+\newcommand{\affiliation}{Department of Mathematics, Tufts University}
+%  NAME (2026-12-15): set the speaker with \presenter{First}{Last} in
+%  talk.tex.  On the title page the name is the strongest line of
+%  the credit block, above the SCOPA wordmark: 20pt (the author font), the
+%  first name in Tufts blue, the surname in Fira Sans SemiBold, dark navy
+%  (s1color).  p1dark was tried for the surname but is too close to Tufts
+%  blue to read as a second colour; colour alone, without the weight, left
+%  the name quieter than the wordmark.  This
+%  applies while \author is the default; a talk that sets another \author
+%  (a joint talk) gets it as typed.  \author stays plain text, so the PDF
+%  metadata and any footline use the plain name.
+\newcommand{\presenterfirst}{}
+\newcommand{\presenterlast}{}
+\colorlet{namefirstcolor}{tuftsblue}
+\colorlet{namelastcolor}{s1color}
+\newfontfamily\namesemibold{FiraSans-SemiBold}[Extension=.otf]
+\newcommand{\presentername}{%
+  {\color{namefirstcolor}\presenterfirst}\ %
+  {\namesemibold\color{namelastcolor}\presenterlast}}
+%  \presenter{First}{Last}: the name in two colours on the title page and
+%  plain "First Last" as \author (PDF metadata, footline)
+\newcommand{\presenter}[2]{%
+  \renewcommand{\presenterfirst}{#1}\renewcommand{\presenterlast}{#2}%
+  \author{#1 #2}\let\tpdefaultauthor\insertauthor}
+\presenter{First}{Last}
 \institute{\affiliation}
+%  beamer defaults to \date{\today}, which would stamp the BUILD date on
+%  every talk.  Empty here, so a talk opts in with \date{December 2026}.
+\date{}
 
 \newcommand{\insertvenue}{}
 \newcommand{\venue}[1]{\renewcommand{\insertvenue}{#1}}
 \newcommand{\insertfunding}{}
 \newcommand{\funding}[1]{\renewcommand{\insertfunding}{#1}}
 
-%  Three rows in one full-height \vbox separated by \vfill:
-%     title band  /  teaser strip  /  credit row (author block + logo)
+%  Two rows in one full-height \vbox separated by \vfill:
+%     title band  /  credit row (author block + logo)
 %  Glue does the vertical placement, so a title of any length reflows the
 %  rows below it instead of colliding with them -- which is why this
-%  template has no \titleskip / \teaserypos to hand-tune per talk.  The
+%  template has no \titleskip / \teaserypos to hand-tune per talk.  (A
+%  teaser strip between the two rows was retired on 2026-12-15.)  The
 %  logo is a *column of the credit row*, not an overlay, so the author
-%  and institute lines can never run underneath it.
+%  and institute lines can never run underneath it.  The venue comes last:
+%  it matters far less than the title.
 %  VERTICAL BUDGET on a 16:9 slide at 20pt: \textheight is 252pt (8.86cm).
-%  Measured row heights for a typical talk are ~80pt (2-line title band),
-%  ~57pt (2.0cm teaser strip) and ~96pt (4-line credit block), leaving
-%  ~19pt of \vfill.  If a title page overfulls, trim in that order:
-%  teaser height first, then \titletopmargin / \creditbotmargin.
-\makeatletter   % \@empty below needs @ to be a letter
+%  Measured row heights for a typical talk are ~80pt (2-line title band)
+%  and ~110pt (4-line credit block with the wordmark), so there is ample
+%  \vfill.  If a title page overfulls, trim \titletopmargin /
+%  \creditbotmargin.
+%
+%  NB: empty fields are tested with \ifdefempty, not \ifx\foo\empty.
+%  \newcommand makes \long macros and \empty is not \long, so the \ifx test
+%  was never true: before 2026-11-30 the funding slot never collapsed and an
+%  empty \venue never fell back to \insertdate.
+%
+%  TITLE PANEL (chosen 2026-11-30 over the rounded, shadowed, saturated
+%  box, which read as slideware): a flat tinted panel, square corners, no
+%  shadow, colour "title" (p1dark on p5color).  The title TEXT is set on
+%  the left rail and the tint extends \titlebandsep beyond it on every
+%  side, so title and name start on one left edge.  Built with
+%  \colorbox rather than beamercolorbox: beamer's square-cornered box does
+%  not pad the text horizontally, so the text touched the tint's edge.
+%
+%  PLACEMENT: the panel is centred in the space above the credit row --
+%  where \maketitle puts a title -- instead of pinned to the top over an
+%  empty band.
+%
+%  LAST LINE: venue and date share it, "\venue · \date", either optional.
+%  Funding is black like the lines around it: in p1dark it was the only
+%  coloured line in the block and drew the eye before the name did.
+\newlength{\titlebandsep}  \setlength{\titlebandsep}{10pt} % tint beyond text
+\newlength{\titlegapmin}   \setlength{\titlegapmin}{0.3cm}  % band/credit
+\newsavebox{\tpbandbox}
+\newsavebox{\tpcreditbox}
+%
 \setbeamertemplate{title page}{%
-  \vbox to\dimexpr\textheight-\creditbotmargin\relax{%
-    \vskip\titletopmargin
-    % --- title band ----------------------------------------------------
-    \begin{beamercolorbox}[wd=\slideblockw,sep=6pt,center,%
-                           rounded=true,shadow=true]{title}%
-      {\usebeamerfont{title}\inserttitle\par}%
-      \ifx\insertsubtitle\@empty\else
-        \vskip0.25em{\usebeamerfont{subtitle}\insertsubtitle\par}%
-      \fi
-    \end{beamercolorbox}%
-    \vfill
-    % --- teaser strip --------------------------------------------------
-    \hbox to\slideblockw{\hfil\teasercontent\hfil}%
-    \vfill
-    % --- credit row: author block | logo -------------------------------
-    \hbox to\slideblockw{%
-      \begin{minipage}[b]{\creditblockw}%
-        \raggedright\hyphenpenalty=10000\exhyphenpenalty=10000%
-        {\usebeamerfont{author}\insertauthor\par}%
-        \vskip0.10cm
-        {\usebeamerfont{institute}\insertinstitute\par}%
-        \ifx\insertfunding\empty\else
-          \vskip0.24cm
-          {\usebeamerfont{funding}\color{p1dark}\insertfunding\par}%
-        \fi
+  %  title size: measure at 24pt across the rail; two lines or fewer
+  %  (under 2.5 baselines of 28pt) -> use 24pt
+  \setbox0=\vbox{\hsize=\slideblockw\raggedright
+    \usebeamerfont{title large}\inserttitle\par}%
+  \ifdim\dimexpr\ht0+\dp0\relax<70pt
+    \def\titlepagefont{title large}\else\def\titlepagefont{title}\fi
+  % --- title panel -------------------------------------------------------
+  %  the colour change MUST sit in an inner group: at the top level of a
+  %  saved \vbox, LaTeX's \aftergroup colour reset runs outside the box and
+  %  the tint leaks into everything typeset after it (the credit row)
+  \setbox2=\vbox{\hsize=\slideblockw\raggedright
+    {\usebeamercolor[fg]{title}%
+     {\usebeamerfont{\titlepagefont}\inserttitle\par}%
+     \ifdefempty{\insertsubtitle}{}{%
+       \vskip0.25em{\usebeamerfont{subtitle}\insertsubtitle\par}}}}%
+  \setbox\tpbandbox=\vbox{\hbox{\hspace*{-\titlebandsep}%
+    {\usebeamercolor{title}\fboxsep=\titlebandsep
+     \colorbox{title.bg}{\box2}}}}%
+  % --- credit row: author block | logo -----------------------------------
+  %  the logo column takes its natural width; the author block the rest
+  \sbox{\tplogobox}{\institutionlogo}%
+  \setlength{\logoblockw}{\wd\tplogobox}%
+  \setlength{\creditblockw}{\dimexpr\slideblockw-\logoblockw-0.45cm\relax}%
+  \setbox\tpcreditbox=\hbox to\slideblockw{%
+    \begin{minipage}[b]{\creditblockw}%
+      \raggedright\hyphenpenalty=10000\exhyphenpenalty=10000%
+      {\usebeamerfont{author}%
+       \ifx\insertauthor\tpdefaultauthor\presentername\else\insertauthor\fi\par}%
+      \ifdefempty{\groupwordmark}{}{%   exact gap: no baselineskip glue above
+        \nointerlineskip\vskip0.19cm\hbox{\groupwordmark}}%
+      \vskip0.10cm
+      {\usebeamerfont{institute}\insertinstitute\par}%
+      \ifdefempty{\insertfunding}{}{%
         \vskip0.24cm
-        {\usebeamerfont{venue}%
-         \ifx\insertvenue\empty\insertdate\else\insertvenue\fi\par}%
-      \end{minipage}%
-      \hfil
-      \begin{minipage}[b]{\logoblockw}%
-        \raggedleft\institutionlogo
-      \end{minipage}%
-    }%
+        {\usebeamerfont{funding}\insertfunding\par}}%
+      \vskip0.24cm
+      {\usebeamerfont{venue}%
+       \insertvenue
+       \ifdefempty{\insertvenue}{}{\ifdefempty{\insertdate}{}{%
+         \ \textperiodcentered\ }}%
+       \insertdate\par}%
+    \end{minipage}%
+    \hfil
+    \begin{minipage}[b]{\logoblockw}%
+      \raggedleft\usebox{\tplogobox}%
+    \end{minipage}}%
+  % --- layout ------------------------------------------------------------
+  \vbox to\dimexpr\textheight-\creditbotmargin\relax{%
+    \offinterlineskip   % rows stack exactly as measured above
+    \vskip\titletopmargin
+    %  centre the band above the credit row, as \maketitle does
+    \vfill\copy\tpbandbox\vfill\vskip\titlegapmin
+    \copy\tpcreditbox
   }%
 }
-\makeatother
 
 
 % ---------------------------------------------------------------------
@@ -552,12 +779,61 @@
 
 %  \keypoint{...} -- a quiet tinted callout for the one sentence you want
 %  the room to leave with.  Lighter than a block: no title bar, no rule.
+%  Flat and square like the title panel; built with \colorbox because a
+%  square-cornered beamercolorbox does not pad the text horizontally.
+%  Use it right after an equation to say in words what the equation says.
 \newcommand{\keypoint}[1]{%
-  \par\vskip0.25cm%
-  \begin{beamercolorbox}[wd=\textwidth,sep=0.25cm,rounded=true]{keypoint}%
-    #1%
-  \end{beamercolorbox}%
-  \vskip0.15cm}
+  \par\vskip0.25cm\noindent
+  {\usebeamercolor{keypoint}\fboxsep=0.25cm
+   \colorbox{keypoint.bg}{\parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+     \raggedright{\usebeamercolor[fg]{keypoint}#1\par}}}}%
+  \par\vskip0.15cm}
+
+%  \people{file/Name/Affiliation, file/Name/Affiliation, ...}
+%  A row of square-cropped headshots with name and affiliation, on the
+%  left rail.  Files are looked up in \peoplepath (figures/people/).
+%  Wrap an affiliation containing a comma in braces: {Univ. of X, Y}.
+%  Use - as the file for someone without a photo (placeholder square).
+%  \personsize sets the photo size; portrait and landscape photos are both
+%  cropped to fill the square.
+\newcommand{\peoplepath}{figures/people/}
+\newlength{\personsize}  \setlength{\personsize}{3.0cm}
+\newlength{\persongap}   \setlength{\persongap}{0.6cm}
+\newsavebox{\personbox}
+%  A file of "-" draws a placeholder (tinted square, person icon) and
+%  logs a warning, for people without a photo yet.
+%  #1 arrives as the \foreach variable (a macro), so expand it first.
+\newcommand{\personphoto}[1]{%
+  \edef\personfile{#1}%
+  \ifdefstring{\personfile}{-}{%
+    \PackageWarning{talk}{\string\people: no photo for \pname}%
+    \tikz\node[fill=p5color, minimum size=\personsize, inner sep=0pt,
+               text=p1dark!45, font=\fontsize{40}{40}\selectfont]
+      {\faUser};%
+  }{%
+  \sbox{\personbox}{\includegraphics[height=\personsize]{\peoplepath#1}}%
+  \ifdim\wd\personbox<\personsize
+    \sbox{\personbox}{\includegraphics[width=\personsize]{\peoplepath#1}}\fi
+  \tikz\path[path picture={\node at (path picture bounding box.center)
+                             {\usebox{\personbox}};}]
+    (0,0) rectangle (\personsize,\personsize);}}
+\newcommand{\people}[1]{%
+  \par\noindent
+  \foreach \pfile/\pname/\paffil in {#1}{%
+    \begin{minipage}[t]{\personsize}\raggedright
+      \ifshowfigs\personphoto{\pfile}\par\fi
+      \vskip0.12cm
+      {\sffamily\scriptsize\pname\par}%
+      {\sffamily\fontsize{10}{11.5}\selectfont\color{black!60}\paffil\par}%
+    \end{minipage}\hspace{\persongap}}%
+  \par}
+
+%  \todo{...} -- a visible marker for unfinished content: magenta on the
+%  slide and a warning in the log, so it cannot slip into a final talk
+%  unnoticed.
+\newcommand{\todo}[1]{%
+  {\color{s4color}\sffamily\fontsize{12}{14}\selectfont[TODO: #1]}%
+  \PackageWarning{talk}{TODO on slide \insertframenumber: #1}}
 
 
 % ---------------------------------------------------------------------
@@ -569,11 +845,13 @@
 %  overrides any size set outside \printbibliography.
 %  size*={<size>}{<baselineskip>} pins BOTH -- with a bare size= the fields
 %  inherit the body's 25pt baseline and the entries stay double-spaced.
-\setbeamerfont{bibliography item}{size*={12}{14.5}}
-\setbeamerfont{bibliography entry author}{size*={12}{14.5}}
-\setbeamerfont{bibliography entry title}{size*={12}{14.5}}
-\setbeamerfont{bibliography entry location}{size*={12}{14.5}}
-\setbeamerfont{bibliography entry note}{size*={12}{14.5}}
+%  family=\sffamily: references stay in Fira Sans -- at 12pt it holds up
+%  better than Palatino on a projector
+\setbeamerfont{bibliography item}{family=\sffamily,size*={12}{14.5}}
+\setbeamerfont{bibliography entry author}{family=\sffamily,size*={12}{14.5}}
+\setbeamerfont{bibliography entry title}{family=\sffamily,size*={12}{14.5}}
+\setbeamerfont{bibliography entry location}{family=\sffamily,size*={12}{14.5}}
+\setbeamerfont{bibliography entry note}{family=\sffamily,size*={12}{14.5}}
 \setbeamercolor{bibliography entry author}{fg=p1dark}
 \setbeamercolor{bibliography entry title}{fg=black}
 \setbeamercolor{bibliography entry location}{fg=black!65}
@@ -586,16 +864,50 @@
 %  \bibfont is biblatex's own hook and the only one that reliably reaches
 %  inside the entries -- setting a size around \printbibliography does not,
 %  because the list re-establishes the body's 25pt baseline.
-\renewcommand*{\bibfont}{\fontsize{12}{14.5}\selectfont}
+\renewcommand*{\bibfont}{\sffamily\fontsize{12}{14.5}\selectfont}
 \setlength{\bibitemsep}{0.55em}
 \setlength{\bibhang}{1.2em}
 \newcommand{\showreferences}{\printbibliography[heading=none]}
+%  [allowframebreaks] frames (References) repeat the same title on every
+%  page -- beamer's default appends I, II, III.
+\setbeamertemplate{frametitle continuation}{}
 
 \setbeamertemplate{button}{\tikz
 \node[inner xsep=4pt,draw=structure!80,fill=structure!50,rounded corners=4pt]
 {\insertbuttontext};}
 
 \renewcommand{\arraystretch}{0.9}
+
+%  slidetable -- a booktabs table at a fixed, readable size, instead of
+%  \resizebox, which shrinks text to whatever fits (the WCCM parameter table
+%  came out at ~7pt).  If a table does not fit at \footnotesize, it has too
+%  many rows for a slide: keep the rows that matter, move the rest to a
+%  backup slide.
+%      \begin{slidetable}            % or \begin{slidetable}[\small]
+%      \begin{tabular}{lcc}\toprule ... \bottomrule\end{tabular}
+%      \end{slidetable}
+%  At \footnotesize (14.4pt) about 8 rows plus a header fit under a
+%  one-line frame title (measured: 9 rows with superscripts overfull by
+%  one row).
+\newenvironment{slidetable}[1][\footnotesize]
+  {\par\centering#1\renewcommand{\arraystretch}{1.0}%
+   \setlength{\aboverulesep}{0.25ex}\setlength{\belowrulesep}{0.45ex}%
+   \setlength{\tabcolsep}{0.45em}}
+  {\par}
+
+%  slidealgorithm -- algorithmic at 14.4pt with room between lines (19pt
+%  leading; the WCCM decks used 14/16, which crowds sub- and superscripts),
+%  line numbers the same size as the line and in p1dark.
+%      \begin{slidealgorithm}  \STATE ... \end{slidealgorithm}
+%  The [1] (number every line) is built in; pass a size to override:
+%  \begin{slidealgorithm}[\small] for short algorithms.  Larger than
+%  14.4pt, typical input/output lines wrap.
+\makeatletter
+\renewcommand{\ALC@linenosize}{\color{p1dark}}
+\makeatother
+\newenvironment{slidealgorithm}[1][\fontsize{14.4}{19}\selectfont]
+  {\par#1\begin{algorithmic}[1]}
+  {\end{algorithmic}\par}
 
 \sisetup{
 round-precision=3,

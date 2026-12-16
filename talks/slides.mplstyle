@@ -1,0 +1,57 @@
+# slides.mplstyle -- matplotlib style that matches template.tex
+#
+# Use through slideplots.py (it registers Fira Sans from TeX Live first):
+#     import sys; sys.path.insert(0, "<this folder>")
+#     from slideplots import use_slide_style, slide_figsize
+#     use_slide_style()
+#     fig, ax = plt.subplots(figsize=slide_figsize(14.5, 6.0))
+#
+# SIZE RULE: make the figure at the size it will appear on the slide and
+# include it unscaled (\includegraphics{...}, no width=).  Then the point
+# sizes below are the point sizes the audience sees: ticks 13pt and labels
+# 15pt against 20.7pt body text.  A default 6.4x4.8in figure squeezed to
+# half the slide width puts its 10pt ticks at ~4pt.
+
+# --- type: the slide font -------------------------------------------------
+font.family:        Fira Sans
+font.size:          14
+axes.titlesize:     16
+axes.labelsize:     15
+xtick.labelsize:    13
+ytick.labelsize:    13
+legend.fontsize:    13
+mathtext.fontset:   custom
+mathtext.rm:        Fira Sans
+mathtext.it:        Fira Sans:italic
+mathtext.bf:        Fira Sans:bold
+
+# --- colour: the template's CVD-safer ink set (c1-c6), most distinct first
+axes.prop_cycle:    cycler('color', ['0072B2', 'CC3311', '117733', 'AA4499', '9A6A00', '4A3A2F'])
+lines.linewidth:    2.0
+lines.markersize:   6
+
+# --- frame: quiet, like the slides ----------------------------------------
+axes.spines.top:    False
+axes.spines.right:  False
+axes.edgecolor:     4D4D4D
+axes.linewidth:     0.8
+axes.labelcolor:    1A1A1A
+axes.titlelocation: left
+axes.titleweight:   bold
+xtick.color:        4D4D4D
+ytick.color:        4D4D4D
+xtick.major.width:  0.8
+ytick.major.width:  0.8
+axes.grid:          True
+grid.color:         E6E6E6
+grid.linewidth:     0.6
+axes.axisbelow:     True
+legend.frameon:     False
+
+# --- output -----------------------------------------------------------------
+figure.figsize:     5.71, 2.36     # 14.5 x 6 cm: full slide text width
+figure.dpi:         150
+savefig.bbox:       tight
+savefig.pad_inches: 0.03
+savefig.transparent: True
+pdf.fonttype:       42              # embed real fonts, not Type 3

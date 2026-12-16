@@ -1,26 +1,26 @@
 \documentclass[landscape,30pt]{sciposter}
 
-
+%  Title band: \iinstfalse sets the authors and, below them, an institute
+%  line; \iinsttrue sets the authors only (put the department in \author).
 \newif\ifiinst
-\iinsttrue
+\iinstfalse
+
+%  Fonts: \allsansfalse uses the talk's fonts (Fira Sans title and headings,
+%  Palatino text and math); \allsanstrue uses Fira Sans and Fira Math
+%  throughout, for posters with little math.
+\newif\ifallsans
+\allsansfalse
 
 \input{template}
 
-
 \def\numcols{3}
 
-\author{Author 1 \& Author 2, Department of Mathematics\vspace{0.2cm}}
-
-% \institute{Department of Mathematics, University of Houston, Houston, TX, USA} %(\texttt{email@central.uh.edu})}
-%\institute{Department of Mathematics, University of Houston, Houston, TX, USA (\texttt{email@central.uh.edu})}
-
+\author{First Author${}^{\ddag}$, Second Author${}^{\ddag}$ \& Third Author${}^{\ast}$}
+\institute{${}^{\ddag}$Department of Mathematics, Tufts University, ${}^{\ast}$Department, University}
 \conference{\itshape NAME OF CONFERENCE}
 
-\title{\bf TITLE OF TALK}
+\title{TITLE OF POSTER}
 
-
-
-%\addbibresource{refs.bib}
 
 \begin{document}
 
@@ -29,21 +29,32 @@
 \begin{multicols}{\numcols}
 
 \section*{Summary}
-\lipsum[10]
+\begin{itemize}
+\item \lipsum[1][1-2]
+\item \lipsum[2][1-2]
+\item \lipsum[3][1-2]
+\end{itemize}
 
 \section*{Introduction}
-\lipsum[10]
+\lipsum[4]
+
+\section*{Methods}
+\lipsum[5]
 
 \section*{Results}
-\lipsum[10]
+\lipsum[6]
 
+\paragraph{Acknowledgments.}
+This work was supported by the National Science Foundation ({\bf NSF})
+under award DMS-0000000.
 
+\begin{footnotesize}
 \begin{thebibliography}{9}
-\bibitem{paperid} Authors (Year). Title, Journal X:XXX--XXX.
+\bibitem{paperid} Author, A. \& Author, B. (Year). Title. Journal X(Y),
+XXX--XXX.
 \end{thebibliography}
+\end{footnotesize}
 
 \end{multicols}
-
-
 
 \end{document}

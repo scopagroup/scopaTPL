@@ -4,7 +4,7 @@
 This repository contains LaTeX templates for talks, reports, posters, and theses. 
 
 ## Team
-Information about the SCOPA group at the Department of Mathematics at the University of Houston can be found here:
+Information about the SCOPA group at the Department of Mathematics at Tufts University can be found here:
 [https://scopagroup.github.io](https://scopagroup.github.io)
 
 ## Resources

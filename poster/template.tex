@@ -1,5 +1,11 @@
+% =====================================================================
+%  SCOPA poster layout (Tufts).  Build with LuaLaTeX (`make` does it):
+%  the fonts are the talk template's, through fontspec/unicode-math, so
+%  this does NOT build with pdflatex.
+% =====================================================================
+
 % include packages
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath}
 \usepackage{mathtools}
 \usepackage{listings}
 \usepackage{titling}
@@ -7,7 +13,6 @@
 \usepackage{setspace}
 \usepackage{graphicx}
 \usepackage[english]{babel}
-\usepackage{cmbright}
 \usepackage{caption}
 \usepackage{multicol}
 % \usepackage{algorithm}
@@ -19,14 +24,66 @@
 \usepackage{siunitx}
 \usepackage{booktabs}
 \usepackage[shortlabels]{enumitem}
-\usepackage[]{lipsum}
-% \usepackage{paralist}
 \usepackage{lipsum}
-\usepackage{siunitx}
+% \usepackage{paralist}
+
+% ---- fonts ------------------------------------------------------------
+%  Two setups; poster.tex picks one BEFORE \input{template}:
+%
+%  \allsansfalse (default) -- the talk template's fonts: Fira Sans for the
+%     title band and the headings, Palatino (TeX Gyre Pagella X) for body
+%     text, TeX Gyre Pagella Math for math.  Best for math-heavy posters:
+%     serif math is what readers know, and italic variables stand apart
+%     from upright labels.  Scale 1.06 brings Palatino's small x-height
+%     closer to Fira's, as in the talks.
+%  \allsanstrue -- Fira Sans for everything, Fira Math for math.  For
+%     posters with little math.
+%
+%  Both take \mathcal / \mathscr and the few operators the math font lacks
+%  from STIX Two Math.  All fonts are in TeX Live (fira, firamath, newpx,
+%  tex-gyre-math, stix2-otf).
+\expandafter\ifx\csname ifallsans\endcsname\relax
+  \expandafter\newif\csname ifallsans\endcsname   % older poster.tex: default
+\fi
+\usepackage{fontspec}
+\setsansfont{Fira Sans}
+\usepackage[warnings-off={mathtools-colon,mathtools-overbracket}]{unicode-math}
+\unimathsetup{math-style=ISO,bold-style=ISO}
+\ifallsans
+  \setmainfont{Fira Sans}      % \mathrm, \text{} and body text in Fira too
+  \setmathfont{Fira Math}
+  \setmathfont[range=\mathcal,StylisticSet=1]{STIX Two Math}
+  \setmathfont[range=\mathscr]{STIX Two Math}
+  \setmathfont[range={"2A00-"2AFF}]{STIX Two Math}               % bigodot, ...
+  \setmathfont[range={"22BA,"22C2-"22C3,"22C6}]{STIX Two Math}   % bigcap/cup, ...
+  \setmathfont[range={"225C,"2605}]{STIX Two Math}               % triangleq, bigstar
+\else
+  %  sciposter makes sans serif the default family; body text is Palatino
+  \renewcommand{\familydefault}{\rmdefault}
+  \setmainfont{TeXGyrePagellaX}[Extension=.otf, Scale=1.06,
+    UprightFont=*-Regular, BoldFont=*-Bold,
+    ItalicFont=*-Italic, BoldItalicFont=*-BoldItalic]
+  \setmathfont{TeX Gyre Pagella Math}[Scale=1.06]
+  \setmathfont{STIX Two Math}[range=\mathcal, StylisticSet=1, Scale=1.06]
+  \setmathfont{STIX Two Math}[range=\mathscr, Scale=1.06]
+  \setmathfont{STIX Two Math}[Scale=1.06, range={"2A07-"2A08,"2A0A-"2A0B,
+    "2A0D-"2A10,"2A12-"2A2E,"2A30-"2A3E,"2A40-"2A7C,"2A7F-"2A84,"2A8D-"2A94,
+    "2A97-"2AAE,"2AB1-"2AFF,"2605}]
+\fi
+%  bold math: \bm is \symbf (unicode-math), so \bm\theta is bold italic
+%  theta and \bm u bold italic u -- the bm package does not work with
+%  OpenType math fonts
+\providecommand{\bm}{}\renewcommand{\bm}[1]{\symbf{#1}}
+
 \graphicspath{{figures/}{logos/}}
-
 \captionsetup{font=small,labelfont=bf}
-
+\sisetup{
+  round-mode = places, 
+  round-precision = 3, 
+  table-format = 1.2,
+  scientific-notation = true,
+  %group-digits = true  
+}
 % qualitative colorset (printer friendly, colorblind save) (by colorbrewer2.org)
 \definecolor{am@red}{RGB}{228,26,28}
 \definecolor{am@blue}{RGB}{55,126,184}
@@ -37,6 +94,11 @@
 \definecolor{am@brown}{RGB}{166,86,40}
 \definecolor{am@pink}{RGB}{247,129,191}
 \definecolor{am@gray}{RGB}{153,153,153}
+
+% Tufts colours (as in the talk template)
+\definecolor{tufts@blue}{RGB}{62,142,222}      % Tufts Blue
+\definecolor{tufts@darkblue}{RGB}{49,114,174}  % Tufts Blue darkened, for text on white
+\definecolor{tufts@tint}{RGB}{218,232,245}     % pale tint: the talk's title panel
 
 % More color definitions
 \definecolor{am@darkred}{RGB}{153,0,0}
@@ -50,14 +112,17 @@
 \definecolor{am@lightgray}{RGB}{229,229,229}
 
 
-% set colors for title
-%\colorlet{titlecolor}{uh@red}
-\colorlet{titlecolor}{white}
+% set colors for the title band (2026-12-15): the light tint and Tufts-blue
+% title of the talk template's title panel, authors and institutes in
+% near-black.  The old black band: bandcolor black, titlecolor and
+% authorcolor white, and the white Tufts wordmark as \printrightlogo.
+\colorlet{bandcolor}{tufts@tint}
+\colorlet{titlecolor}{tufts@darkblue}
+\colorlet{authorcolor}{black!85}
 \colorlet{instcolor}{am@medgray}
 
 % set colors for section titles
-%\colorlet{sectioncolor}{uh@red}
-\colorlet{sectioncolor}{black}
+\colorlet{sectioncolor}{tufts@darkblue}
 
 % set colors of package `sectionbox`
 \colorlet{sectboxrulecol}{am@darkgray}
@@ -69,17 +134,17 @@
 
 % set section title formats
 \titleformat{\chapter}[display]
-{\normalfont\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
+{\normalfont\sffamily\huge\bfseries}{\chaptertitlename\ \thechapter}{20pt}{\Huge}
 \titleformat{\section}
-{\normalfont\Large\bfseries\center\color{sectioncolor}}{\thesection.}{0.5ex}{}
+{\normalfont\sffamily\Large\bfseries\center\color{sectioncolor}}{\thesection.}{0.5ex}{}
 \titleformat{\subsection}
-{\normalfont\large\bfseries\color{sectioncolor}}{\thesubsection}{1em}{}
+{\normalfont\sffamily\large\bfseries\color{sectioncolor}}{\thesubsection}{1em}{}
 \titleformat{\subsubsection}
-{\normalfont\normalsize\bfseries}{\thesubsubsection}{1em}{}
+{\normalfont\sffamily\normalsize\bfseries}{\thesubsubsection}{1em}{}
 \titleformat{\paragraph}[runin]
-{\normalfont\normalsize\bfseries\color{sectioncolor}}{\theparagraph}{1em}{}
+{\normalfont\sffamily\normalsize\bfseries\color{sectioncolor}}{\theparagraph}{1em}{}
 \titleformat{\subparagraph}[runin]
-{\normalfont\normalsize\bfseries}{\thesubparagraph}{1em}{}
+{\normalfont\sffamily\normalsize\bfseries}{\thesubparagraph}{1em}{}
 
 \titlespacing*{\chapter}{0pt}{50pt}{40pt}
 \titlespacing*{\section}{0pt}{1.5ex plus 1ex minus .5ex}{0.2ex plus .2ex}
@@ -89,11 +154,15 @@
 \titlespacing*{\subparagraph}{\parindent}{3.25ex plus 1ex minus .2ex}{1em}
 
 % set poster title formats
-\renewcommand{\titlesize}{\Huge}
+%  The title band is set in Fira Sans, the title bold, as on the talk's
+%  title page.  Inside the band the default family is sans, so a \bf or
+%  \normalfont in \title{...} or \author{...} stays in Fira Sans.
+\newcommand{\bandfont}{\renewcommand{\familydefault}{\sfdefault}\normalfont}
+\renewcommand{\titlesize}{\bandfont\bfseries\Huge}
 %\renewcommand{\authorsize}{\Large}
 %\renewcommand{\instsize}{\Large}
-\renewcommand{\authorsize}{\LARGE}
-\renewcommand{\instsize}{\LARGE}
+\renewcommand{\authorsize}{\bandfont\LARGE}
+\renewcommand{\instsize}{\bandfont\LARGE}
 
 % set poster title lengths
 % horizontal orientation
@@ -117,8 +186,19 @@
 \setlength{\logowidth}{0.375\textwidth}
 \setlength{\titlewidth}{0.608\textwidth}
 
-\renewcommand{\printrightlogo}{
-\includegraphics[height=4.295in]{uh-vert}
+% Logos on the right of the title band: the SCOPA wordmark and Jumbo, each
+% centred vertically in a box \logobandheight tall, which sets the band's
+% height (4.795in: the 2026 poster's band).  Resize them with \scopaheight
+% and \jumboheight; they stay centred.
+\newlength{\scopaheight}     \setlength{\scopaheight}{1.4in}
+\newlength{\jumboheight}     \setlength{\jumboheight}{3.3in}
+\newlength{\logogap}         \setlength{\logogap}{0.9in}
+\newlength{\logobandheight}  \setlength{\logobandheight}{4.795in}
+\renewcommand{\printrightlogo}{\leavevmode  % start the (\raggedleft) line
+\vbox to\logobandheight{\vss\hbox{%
+  \raisebox{-0.5\height}{\includegraphics[height=\scopaheight]{scopa-wordmark}}%
+  \hspace{\logogap}%
+  \raisebox{-0.5\height}{\includegraphics[height=\jumboheight]{tufts_jumbo_hres}}}\vss}%
 }
 
 % define itemized list environment
